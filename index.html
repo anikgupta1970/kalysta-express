@@ -39,6 +39,7 @@ button{cursor:pointer;min-height:44px;border:0;border-radius:8px;touch-action:ma
 .board p{margin:0;font-weight:700;font-size:18px;line-height:1.2}
 .next{font-weight:600;margin:0}.next b{display:block;font-size:22px;line-height:1.2}
 .aboard{position:absolute;top:12px;right:12px;z-index:3;background:rgba(10,20,40,.72);backdrop-filter:blur(5px);color:#eef3f2;border-radius:999px;padding:6px 13px;font-weight:700;font-size:13px;display:inline-flex;align-items:center;gap:6px;box-shadow:0 2px 8px rgba(0,0,0,.3)}.aboard b{color:#ffd31c}
+.viewbtn{position:absolute;top:12px;left:12px;z-index:3;min-height:0;background:rgba(10,20,40,.72);backdrop-filter:blur(5px);color:#eef3f2;border-radius:999px;padding:7px 14px;font-weight:700;font-size:13px;box-shadow:0 2px 8px rgba(0,0,0,.3)}.viewbtn:hover{background:rgba(10,20,40,.92)}
 .main{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:22px}
 .win{position:relative;height:clamp(300px,54vh,540px);border:14px solid #c9d2d1;border-radius:26px;box-shadow:0 0 0 3px #64827c,0 9px 0 3px #6a9d8d,inset 0 0 0 3px #64827c;overflow:hidden;background:#151b46}
 .win canvas{position:absolute;inset:0;width:100%;height:100%}
@@ -96,6 +97,7 @@ button{cursor:pointer;min-height:44px;border:0;border-radius:8px;touch-action:ma
    <div class="win"><canvas id="cv" role="img" aria-label="Night countryside passing outside the train window"></canvas>
     <div class="bars"><i></i><i></i><i></i><i></i></div>
     <button id="go">Board the train</button>
+    <button id="view" class="viewbtn">🌙 Night</button>
     <div class="aboard" id="aboard" hidden>🎧 <b id="ab">1</b> aboard</div></div>
   </div>
   <div class="side">
@@ -191,11 +193,14 @@ footer{background:#12302d;color:#dff0ea;padding:24px max(4vw,16px)}footer p{max-
 
 <script>{
 const $=i=>document.getElementById(i),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-let S={km:0,chai:0,nm:'',vol:65,last:null,berth:'S'+(1+Math.random()*9|0)+' '+(1+Math.random()*72|0)};
+let S={km:0,chai:0,nm:'',vol:65,last:null,theme:0,berth:'S'+(1+Math.random()*9|0)+' '+(1+Math.random()*72|0)};
 try{Object.assign(S,JSON.parse(localStorage.getItem('kx')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('kx',JSON.stringify(S))}catch(e){}};
 const show=()=>{$('km').textContent=(S.km<10?S.km.toFixed(1):Math.round(S.km))+' km';$('ch').textContent=S.chai;$('bt').textContent=S.berth};
 $('nm').value=S.nm;if(S.vol!=null)$('vol').value=S.vol;show();
+const THEMES=[{k:'Night',e:'🌙',sky:[[0,'#141a4b'],[.6,'#50468f'],[.8,'#a8628f']],star:1,moon:'#fff0cd',glow:'rgba(255,240,205,.13)'},{k:'Sunset',e:'🌅',sky:[[0,'#2a1b55'],[.55,'#8a3b6b'],[.86,'#e0824a']],star:.4,moon:'#ffe3b0',glow:'rgba(255,200,140,.17)'},{k:'Dawn',e:'🌄',sky:[[0,'#1d2a5e'],[.55,'#6174b4'],[.86,'#f0b9a0']],star:.22,moon:'#fff4e0',glow:'rgba(255,230,200,.15)'},{k:'Stormy',e:'⛈️',sky:[[0,'#191f2d'],[.6,'#39414f'],[.86,'#5a6472']],star:0,moon:null,glow:null}];
+const applyTheme=()=>{const t=THEMES[S.theme||0];$('view').textContent=t.e+' '+t.k};
+$('view').onclick=()=>{S.theme=((S.theme||0)+1)%THEMES.length;save();applyTheme();if(calm)draw(0)};applyTheme();
 
 const ST=[['चायपुर','Chaipur'],['नींदगंज','Neendganj'],['गपशप नगर','Gapshap Nagar'],['पकौड़ा रोड','Pakoda Road'],['देरी जंक्शन','Deri Junction'],['चप्पल टाउन','Chappal Town']];
 
@@ -269,7 +274,7 @@ function ticketBlob(){return new Promise((res,rej)=>{try{
  c.fillStyle='#2a1a12';c.font='600 27px Mukta,sans-serif';c.fillText('Come sit by the window.',360,585);
  cv.toBlob(b=>b?res(b):rej(0),'image/png');
 }catch(e){rej(e)}})}
-$('wa').onclick=()=>{const t='🚂📻 Found the coziest corner of the internet — a night train that plays real live radio from your own city, rain on the window and all. Take a 2-min ride 👉 https://www.kalysta.in';window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank','noopener')};
+$('wa').onclick=()=>{const t='🚂📻 Found the coziest corner of the internet — a night train that plays real live radio from your own city, rain on the window and all. Share the ride with someone 👉 https://www.kalysta.in';window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank','noopener')};
 $('copy').onclick=async()=>{const btn=$('copy');let blob=null;try{blob=await ticketBlob()}catch(e){}
  if(blob&&navigator.clipboard&&window.ClipboardItem){try{await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);btn.textContent='Ticket copied — paste to share';setTimeout(()=>btn.textContent='Copy ticket to share',2600);return}catch(e){}}
  if(blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='kalysta-ticket.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);btn.textContent='Ticket image saved';setTimeout(()=>btn.textContent='Copy ticket to share',2600);return}
@@ -283,7 +288,7 @@ const lr=(navigator.language||'').match(/-([A-Z]{2})\b/);let home=TZ[tz]||(lr&&l
 $('cy').innerHTML=CC.map(k=>`<option value="${k}">${dn.of(k)}</option>`).join('');$('cy').value=home;
 let list=[],pos=null,cur=null,req=0,lastStation=null,duckT=0,armed=false,skipN=0;const au=new Audio();au.preload='none';
 function armAutostart(){if(armed||cur||!lastStation)return;armed=true;const x=lastStation;au.src=x.url_resolved;au.volume=$('vol').value/100;
- au.play().then(()=>{if(cur)return;cur=x;on.radio=false;$('s-radio').setAttribute('aria-pressed',true);$('st').textContent=x.name.trim();$('sd').textContent='Live now';skipN=0;S.last={name:x.name,url_resolved:x.url_resolved,stationuuid:x.stationuuid};save();relist();msg('Playing '+x.name.trim()+'. Tap it again to stop.');if(x.stationuuid)fetch(`${API[0]}/json/url/${x.stationuuid}`).catch(()=>{})})
+ au.play().then(()=>{if(cur)return;cur=x;on.radio=false;$('s-radio').setAttribute('aria-pressed',true);$('st').textContent=x.name.trim();$('sd').textContent='Live now';setMedia(x);skipN=0;S.last={name:x.name,url_resolved:x.url_resolved,stationuuid:x.stationuuid};save();relist();msg('Playing '+x.name.trim()+'. Tap it again to stop.');if(x.stationuuid)fetch(`${API[0]}/json/url/${x.stationuuid}`).catch(()=>{})})
  .catch(()=>{au.removeAttribute('src')})}
 const duck=()=>{if(!cur)return;au.volume=Math.max(0,($('vol').value/100)*.22);clearTimeout(duckT);duckT=setTimeout(()=>{if(cur)au.volume=$('vol').value/100},1000)};
 const msg=t=>$('ls').textContent=t;
@@ -296,10 +301,11 @@ async function find(){const my=++req,k=$('cy').value;msg('Finding stations…');
   relist();if(!cur&&!lastStation&&list.length){const top=list.find(s=>s.url_resolved);if(top){lastStation=top;$('st').textContent=top.name.trim();$('sd').textContent='Ready — tap Radio to play';armAutostart()}}msg(list.length?(pos?(ipCity?`Stations near ${ipCity}, ${dn.of(k)}`:`Nearest stations in ${dn.of(k)}`):`Popular stations in ${dn.of(k)}`)+'. Tap one to listen.':`No playable stations found for ${dn.of(k)}. Try another country.`);return}catch(e){if(my!==req)return}}
  list=[['Sample City FM 91.9','Mumbai'],['Sample Old Hits 104.8','Delhi'],['Sample Tamil Radio 98.3','Chennai'],['Sample News Radio','Bengaluru']].map(([name,state])=>({name,state}));renderFeat([]);rows(1);
  msg('Live stations cannot be reached from here. These four are samples to show the layout. The built-in tunes above still play.')}
-const quiet=()=>{cur=null;au.pause();au.removeAttribute('src');$('s-radio').setAttribute('aria-pressed',false)};
+function setMedia(x){if(!('mediaSession'in navigator))return;try{navigator.mediaSession.metadata=new MediaMetadata({title:x.name.trim(),artist:'Kalysta Express · live radio',album:x.state||x.country||'Live FM',artwork:[{src:'https://www.kalysta.in/artwork.png',sizes:'512x512',type:'image/png'}]});navigator.mediaSession.playbackState='playing';navigator.mediaSession.setActionHandler('play',function(){au.play().catch(function(){})});navigator.mediaSession.setActionHandler('pause',function(){au.pause()});navigator.mediaSession.setActionHandler('stop',function(){quiet();relist()})}catch(e){}}
+const quiet=()=>{cur=null;au.pause();au.removeAttribute('src');$('s-radio').setAttribute('aria-pressed',false);if('mediaSession'in navigator)navigator.mediaSession.playbackState='none'};
 function play(x){boot();if(cur===x){quiet();relist();msg('Live radio off.');return}
  cur=x;lastStation=x;on.radio=false;upd();$('s-radio').setAttribute('aria-pressed',true);$('st').textContent=x.name.trim();$('sd').textContent='Connecting…';relist();au.src=x.url_resolved;au.volume=$('vol').value/100;
- au.play().then(()=>{if(cur!==x)return;$('sd').textContent='Live now';skipN=0;S.last={name:x.name,url_resolved:x.url_resolved,stationuuid:x.stationuuid};save();msg('Playing '+x.name.trim()+'. Tap it again to stop.');if(x.stationuuid)fetch(`${API[0]}/json/url/${x.stationuuid}`).catch(()=>{})}).catch(e=>{if(cur===x)lost()})}
+ au.play().then(()=>{if(cur!==x)return;$('sd').textContent='Live now';setMedia(x);skipN=0;S.last={name:x.name,url_resolved:x.url_resolved,stationuuid:x.stationuuid};save();msg('Playing '+x.name.trim()+'. Tap it again to stop.');if(x.stationuuid)fetch(`${API[0]}/json/url/${x.stationuuid}`).catch(()=>{})}).catch(e=>{if(cur===x)lost()})}
 const lost=()=>{if(!cur)return;const dead=cur,n=dead.name.trim(),i=list.indexOf(dead);quiet();relist();
  if(skipN<4){const next=list.slice(i+1).find(s=>s.url_resolved&&s!==dead)||list.find(s=>s.url_resolved&&s!==dead);if(next){skipN++;msg(n+' is down — trying '+next.name.trim()+'…');play(next);return}}
  skipN=0;msg(n+' is not answering. Pick another station.')};
@@ -355,9 +361,9 @@ function platform(sx,y){
  {const cx=sx+PL*.5,cy=H*.31,r=H*.048;c.fillStyle='#fff8e3';c.beginPath();c.arc(cx,cy,r,0,7);c.fill();c.strokeStyle='#111';c.lineWidth=4;c.stroke();c.lineWidth=3;c.beginPath();c.moveTo(cx,cy);c.lineTo(cx,cy-r*.6);c.moveTo(cx,cy);c.lineTo(cx+r*.5,cy+r*.2);c.stroke()}
 }
 function draw(t){
- if(!W)return;let g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#141a4b');g.addColorStop(.6,'#50468f');g.addColorStop(.8,'#a8628f');c.fillStyle=g;c.fillRect(0,0,W,H);
- c.fillStyle='#fff';for(let i=0;i<50;i++){c.globalAlpha=.25+h(i)*.6;c.fillRect(h(i+9)*W,h(i+70)*H*.45,1.6,1.6)}c.globalAlpha=1;
- const mx=W*.74,my=H*.2,mr=Math.min(W,H)*.085;c.fillStyle='rgba(255,240,205,.13)';c.beginPath();c.arc(mx,my,mr*1.9,0,7);c.fill();c.fillStyle='#fff0cd';c.beginPath();c.arc(mx,my,mr,0,7);c.fill();c.fillStyle='#ecd7ac';for(const[a,b,r]of[[-.3,-.2,.2],[.3,.25,.26],[.15,-.45,.12]]){c.beginPath();c.arc(mx+a*mr,my+b*mr,r*mr,0,7);c.fill()}
+ if(!W)return;const T=THEMES[S.theme||0];let g=c.createLinearGradient(0,0,0,H);for(const[st,col]of T.sky)g.addColorStop(st,col);c.fillStyle=g;c.fillRect(0,0,W,H);
+ if(T.star>0){c.fillStyle='#fff';for(let i=0;i<50;i++){c.globalAlpha=(.25+h(i)*.6)*T.star;c.fillRect(h(i+9)*W,h(i+70)*H*.45,1.6,1.6)}c.globalAlpha=1}
+ if(T.moon){const mx=W*.74,my=H*.2,mr=Math.min(W,H)*.085;c.fillStyle=T.glow;c.beginPath();c.arc(mx,my,mr*1.9,0,7);c.fill();c.fillStyle=T.moon;c.beginPath();c.arc(mx,my,mr,0,7);c.fill();c.fillStyle='#ecd7ac';for(const[a,b,r]of[[-.3,-.2,.2],[.3,.25,.26],[.15,-.45,.12]]){c.beginPath();c.arc(mx+a*mr,my+b*mr,r*mr,0,7);c.fill()}}
  ridge(.62,.07,.02,'#5b4b8c',190);ridge(.7,.045,.06,'#3e3b78',140);
  each(150,.14,90,(x,i)=>{const y=H*.76;h(i)>.5?palm(x+h(i+3)*70,y,H*.2,'#2c2f68'):tree(x+h(i+3)*70,y,H*.16,'#2c2f68')});
  rect(0,H*.75,W,H,'#262a5c');
