@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Kalysta Express — Live Local Radio on a Night Train</title>
+<meta name="claude:search" content="An ambient night train page set in an Indian sleeper coach. The viewer boards, watches villages and stations pass a barred window in the rain, and switches rain, thunder, fan and a retro radio on or off. They can play live radio stations for their country, buy chai, sound the horn, pull the chain and copy a ticket. Mint painted walls, blue berth, yellow station board. Similar to ambient sound and nostalgic radio sites.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#cf2e26">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='88'>🚂</text></svg>">
+<meta name="description" content="Board a make-believe night train and stream live FM radio from wherever you are. Rain, a ceiling fan, distant thunder, and a window full of passing stations.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Kalysta Express">
+<meta property="og:title" content="Kalysta Express — live local radio on a night train">
+<meta property="og:description" content="Board a make-believe night train and stream live FM radio from wherever you are. Rain, a ceiling fan, distant thunder, and a window full of passing stations.">
+<meta property="og:url" content="https://kalysta.in/">
+<meta property="og:image" content="https://kalysta.in/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Kalysta Express — live local radio on a night train">
+<meta name="twitter:description" content="Stream live FM from wherever you are, on a make-believe night train.">
+<meta name="twitter:image" content="https://kalysta.in/og.png">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Mukta:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--wall:#9fcdbd;--wall2:#84b8a7;--ink:#12302d;--berth:#1d4f91;--red:#cf2e26;--board:#ffd31c;--paper:#fff8e3}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--wall);color:var(--ink);font:17px/1.5 Mukta,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Baloo 2",Mukta,sans-serif;font-weight:800;line-height:1.05;margin:0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:0;border-radius:8px;touch-action:manipulation}
+:focus-visible{outline:3px solid #12302d;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+.coach{background:linear-gradient(#b4dccd,var(--wall) 45%,var(--wall2));padding:18px max(4vw,16px) 0}
+.in{max-width:1240px;margin:auto}
+.top{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:16px}
+.board{background:var(--board);color:#111;border:4px solid #111;border-radius:6px;padding:8px 20px 6px;box-shadow:0 5px 0 #5f9484}
+.board h1{font-size:clamp(28px,5vw,44px)}
+.board p{margin:0;font-weight:700;font-size:18px;line-height:1.2}
+.next{font-weight:600;margin:0}.next b{display:block;font-size:22px;line-height:1.2}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:22px}
+.win{position:relative;height:clamp(300px,54vh,540px);border:14px solid #c9d2d1;border-radius:26px;box-shadow:0 0 0 3px #64827c,0 9px 0 3px #6a9d8d,inset 0 0 0 3px #64827c;overflow:hidden;background:#151b46}
+.win canvas{position:absolute;inset:0;width:100%;height:100%}
+.bars{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-evenly;pointer-events:none}
+.bars i{height:9px;background:linear-gradient(#eef3f2,#8fa09d 60%,#53655f)}
+#go{position:absolute;left:50%;top:50%;translate:-50% -50%;background:var(--red);color:#fff;font:800 24px "Baloo 2",sans-serif;padding:12px 30px;box-shadow:0 5px 0 #7d1611;white-space:nowrap;animation:beat 1.5s ease-in-out infinite}
+#go:active{translate:-50% calc(-50% + 4px);box-shadow:0 1px 0 #7d1611}
+@keyframes beat{0%,34%,100%{transform:scale(1)}10%{transform:scale(1.1)}18%{transform:scale(1)}26%{transform:scale(1.07)}}
+.say{position:relative;background:#fff;border-radius:14px;padding:12px 18px;margin:20px 0 22px;min-height:78px}
+.say::before{content:"";position:absolute;top:-10px;left:44px;border:10px solid transparent;border-top:0;border-bottom-color:#fff}
+.say b{display:block;font-size:15px;color:#a3211a}
+.side{display:flex;flex-direction:column;gap:16px}
+.fan{width:170px;margin:0 auto;display:block}
+.on .blades{animation:s .5s linear infinite}@keyframes s{to{transform:rotate(360deg)}}
+.blades{transform-origin:85px 85px}
+.sw{background:#efe6cf;border:3px solid #6b5a3e;border-radius:10px;padding:12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;box-shadow:0 6px 0 #6a9d8d}
+.sw button{background:#2b2622;color:#fff;padding:8px;font-weight:600;display:grid;justify-items:center;gap:6px}
+.sw button::before{content:"";width:34px;height:20px;border-radius:4px;background:linear-gradient(#6a625a 50%,#443d37 50%)}
+.sw button[aria-pressed=true]::before{background:linear-gradient(#ff8b7f 50%,#e8483c 50%)}
+.chain{background:var(--red);color:#fff;font-weight:700;padding:10px;width:100%;box-shadow:0 5px 0 #7d1611;line-height:1.25}
+.berth{background:linear-gradient(#2c67b5,var(--berth) 30%,#153c70);margin:0 calc(-1*max(4vw,16px));padding:0 max(4vw,16px) 30px;border-top:10px solid #dfe6e5}
+.table{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:end;margin-top:-34px;position:relative}
+.radio{background:linear-gradient(#e2473d,#b9241d);color:#fff;border-radius:16px;padding:16px;display:grid;grid-template-columns:130px minmax(0,1fr);gap:18px;align-items:center;max-width:640px;box-shadow:0 8px 0 #0f2c55;border:2px solid #7d1611}
+.grille{border-radius:10px;background:radial-gradient(circle,#4c0f0b 2.2px,transparent 2.6px) 0 0/10px 10px,#d9382f;min-height:110px;border:2px solid #7d1611}
+.dial{background:#fff3c9;color:#3a1a10;border-radius:8px;padding:6px 12px;font-weight:700;line-height:1.3}
+.dial small{display:block;font-size:14px;font-weight:400}
+.ctl{display:flex;gap:10px;margin-top:12px;align-items:center;flex-wrap:wrap}
+.ctl button{background:#3a0f0c;color:#fff;padding:6px 14px;font-weight:600}
+.ctl label{flex:1 1 130px;font-size:15px}.ctl input{width:100%;accent-color:#ffd31c;height:26px;display:block}
+.chai{background:none;color:#fff;font-weight:700;padding:0;display:grid;justify-items:center}
+.chai svg{width:92px;display:block}
+.chai span{background:#0f2c55;border-radius:8px;padding:8px 16px;margin-top:8px}
+.live{color:#fff;margin-top:34px}.live h2{font-size:32px;margin-right:auto}
+.lh{display:flex;gap:12px 22px;align-items:center;flex-wrap:wrap;margin-bottom:4px}.lh h2{margin-right:auto}.lh label{display:flex;gap:10px;align-items:center;font-weight:600}
+.lh select{font:inherit;min-height:44px;border:0;border-radius:8px;padding:0 12px;background:#fff;color:#12302d;min-width:160px;max-width:200px}
+.lh button{background:var(--board);color:#111;font-weight:700;padding:0 18px;min-height:44px}
+#ls{margin:10px 0 10px}.lq{width:100%;max-width:360px;font:inherit;padding:11px 14px;border:0;border-radius:10px;margin:0 0 14px;background:#fff;color:#12302d}.lq:focus{outline:3px solid var(--board)}#ll{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:10px}
+#ll button{background:#0f2c55;color:#fff;text-align:left;padding:10px 14px;line-height:1.3;overflow-wrap:anywhere}
+#ll button[aria-pressed=true]{background:var(--board);color:#111}#ll b{display:block}#ll small{font-size:14px}
+@media(max-width:760px){
+.main{grid-template-columns:minmax(0,1fr)}.win{height:44vh;min-height:270px}
+.fan{width:116px}.sw{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:8px}.sw button{font-size:14px;padding:8px 2px}
+.berth{margin-top:56px}.say{margin-bottom:0}
+.radio{grid-template-columns:minmax(0,1fr)}.grille{display:none}.table{gap:14px}.chai svg{width:72px}.chai span{padding:8px 10px;font-size:15px}
+.next b{font-size:19px}}
+</style>
+<main>
+<section class="coach"><div class="in">
+ <div class="top">
+  <div class="board"><p lang="hi">कलिस्ता एक्सप्रेस</p><h1>Kalysta Express</h1></div>
+  <p class="next">Next station <b id="nx">Chaipur</b></p>
+ </div>
+ <div class="main">
+  <div>
+   <div class="win"><canvas id="cv" role="img" aria-label="Night countryside passing outside the train window"></canvas>
+    <div class="bars"><i></i><i></i><i></i><i></i></div>
+    <button id="go">Board the train</button></div>
+  </div>
+  <div class="side">
+   <svg class="fan" id="fan" viewBox="0 0 170 170" aria-hidden="true"><circle cx="85" cy="85" r="78" fill="#6fa493"/><g class="blades" fill="#27443f"><path id="bl" d="M85 85C62 62 58 30 80 16c24-2 32 34 5 69z"/><use href="#bl" transform="rotate(120 85 85)"/><use href="#bl" transform="rotate(240 85 85)"/></g><g fill="none" stroke="#eef3f2" stroke-width="3"><circle cx="85" cy="85" r="78" stroke-width="7"/><circle cx="85" cy="85" r="56"/><circle cx="85" cy="85" r="35"/><path d="M85 7v156M7 85h156M30 30l110 110M140 30L30 140"/></g><circle cx="85" cy="85" r="15" fill="#eef3f2"/></svg>
+   <div class="sw" id="sw"></div>
+   <button class="chain" id="horn" style="background:#12302d;box-shadow:0 5px 0 #5f9484">Sound the horn</button>
+   <button class="chain" id="chain">Pull chain to stop train</button>
+  </div>
+ </div>
+ <div class="berth"><div class="table">
+  <div class="radio"><div class="grille" aria-hidden="true"></div><div>
+   <div class="dial"><span id="st">Finding your station…</span><small id="sd">Nearest FM — loading</small></div>
+   <div class="ctl"><button id="tune">Change station</button><label for="vol">Volume<input id="vol" type="range" min="0" max="100" value="65"></label></div>
+  </div></div>
+  <button class="chai" id="chai"><svg viewBox="0 0 92 120" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".7"><path d="M34 28c-8-9 8-13 0-23M56 28c-8-9 8-13 0-23"/></g><path d="M16 36h60l-9 80H25z" fill="#d7ecec"/><path d="M19 48h54l-7 62H26z" fill="#b8682c"/><path d="M19 48h54l-1 8H20z" fill="#dc9a58"/><path d="M30 38l5 76M46 38v76M62 38l-5 76" stroke="#fff" stroke-width="3" opacity=".45"/></svg><span id="cc">Buy chai</span></button>
+ </div>
+ <section class="live"><div class="lh"><h2>Live radio</h2><label for="cy">Country<select id="cy"></select></label><button id="near">Use my location</button></div>
+ <div class="feat" id="feat"></div>
+ <p id="ls" role="status">Press Radio on the panel, or tap a station below.</p>
+ <input id="lq" class="lq" type="search" placeholder="Search stations by name…" autocomplete="off">
+ <div id="ll"></div></section></div>
+</div></section>
+
+<style>
+.tk{background:var(--red);padding:52px max(4vw,16px)}
+.tk .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:36px;align-items:center;color:#fff}
+.tk h2{font-size:clamp(32px,4.5vw,48px)}
+.tk p{max-width:36ch}
+.ticket{background:var(--paper);color:#2a1a12;border-radius:10px;padding:22px 24px;-webkit-mask:radial-gradient(circle at 0 50%,transparent 13px,#000 14px) left/51% 100% no-repeat,radial-gradient(circle at 100% 50%,transparent 13px,#000 14px) right/51% 100% no-repeat;mask:radial-gradient(circle at 0 50%,transparent 13px,#000 14px) left/51% 100% no-repeat,radial-gradient(circle at 100% 50%,transparent 13px,#000 14px) right/51% 100% no-repeat}
+.ticket label{font-weight:600}
+.ticket input{width:100%;border:0;border-bottom:2px dashed #8d6d55;background:none;font-size:24px;font-weight:700;padding:4px 0;min-height:44px}
+.ticket dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}
+.ticket dt{font-size:15px}.ticket dd{margin:0;font:800 clamp(24px,4vw,36px)/1.1 "Baloo 2",sans-serif}
+#copy{background:#1d4f91;color:#fff;font-weight:700;padding:10px 20px}
+footer{background:#12302d;color:#dff0ea;padding:24px max(4vw,16px)}footer p{max-width:1240px;margin:auto;font-size:15px}
+@media(max-width:760px){.tk .in{grid-template-columns:minmax(0,1fr);gap:22px}}
+</style>
+<section class="tk"><div class="in">
+ <div><h2>Your ticket</h2><p>Every kilometre and every cup counts. It stays saved in this browser, so you can pick up the journey tomorrow night.</p></div>
+ <div class="ticket"><label for="nm">Passenger name</label><input id="nm" maxlength="24" autocomplete="off" placeholder="Write your name">
+ <dl><div><dt>Travelled</dt><dd id="km">0 km</dd></div><div><dt>Chai</dt><dd id="ch">0</dd></div><div><dt>Berth</dt><dd id="bt">S7 21</dd></div></dl>
+ <button id="copy">Copy ticket to share</button></div>
+</div></section>
+</main>
+<style>
+.feat{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:2px 0 4px}
+.feat .fl{font-weight:700;opacity:.8;margin-right:2px}
+.chip{background:#ffffff1f;border:1px solid #ffffff3a;color:#fff;border-radius:999px;padding:8px 14px;font-weight:600;font-size:14px;min-height:0}
+.chip:hover{background:var(--board);color:#111;border-color:transparent}
+.fun{background:linear-gradient(160deg,#103463,#0b2447)}
+.fun .in{max-width:1240px;margin:auto;padding:54px max(4vw,16px)}
+.fun h2{font-size:clamp(28px,5vw,44px);margin-bottom:4px;color:#fff}
+.fun .by{color:#ffd31c;font-weight:700;margin:0 0 26px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:16px}
+.card2{background:#ffffff12;border:1px solid #ffffff1f;border-radius:18px;padding:20px;transition:transform .15s,background .15s}
+.card2:hover{transform:translateY(-4px);background:#ffffff1c}
+.card2 .em{font-size:32px;display:block;margin-bottom:10px}
+.card2 b{font-size:17px;color:#fff}.card2 p{margin:7px 0 0;font-size:15px;color:#cfe0f5;line-height:1.5}
+.sign{margin:32px 0 0;font:800 clamp(26px,6vw,42px)/1.05 "Baloo 2",sans-serif;color:#fff}
+.sign span{background:linear-gradient(90deg,#ffd31c,#ff8c42);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sign small{display:block;font:600 16px Mukta,sans-serif;color:#9fb6d6;margin-top:8px}
+@media(max-width:760px){
+ .coach{padding-top:12px}
+ .win{height:34vh;min-height:210px}
+ .berth{padding-bottom:18px}.table{margin-top:-20px}.radio{padding:12px}
+ .live{margin-top:22px}.live h2{font-size:25px}
+ .feat{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px}
+ .feat .fl{flex:0 0 auto}
+ .chip{white-space:nowrap;flex:0 0 auto}
+ #ll{max-height:42vh;overflow-y:auto;grid-template-columns:1fr;gap:8px}
+ .tk{padding:28px max(4vw,16px)}.tk .in{gap:16px}
+ .fun .in{padding:30px max(4vw,16px)}.fun h2{font-size:24px}.fun .by{margin-bottom:16px}
+ .cards{grid-template-columns:repeat(2,1fr);gap:9px}
+ .card2{padding:13px}.card2 .em{font-size:26px;margin-bottom:6px}.card2 b{font-size:15px}.card2 p{font-size:13px;margin-top:5px}
+ .sign{margin-top:20px}
+}
+</style>
+<section class="fun"><div class="in">
+ <h2>The small print, the fun print</h2>
+ <p class="by">A little window seat on the internet.</p>
+ <div class="cards">
+  <div class="card2"><span class="em">🎧</span><b>Real radio, really live</b><p>Tune into 50,000+ local FM &amp; internet stations worldwide, picked for wherever you happen to be right now.</p></div>
+  <div class="card2"><span class="em">🎹</span><b>Every sound is handmade</b><p>The rain, thunder, fan, horn and little tunes are all generated live in your browser — not a single audio file.</p></div>
+  <div class="card2"><span class="em">🚉</span><b>An endless night line</b><p>The countryside, the stations, the chai stall, the coolie and the stray dog are drawn frame by frame as you roll on.</p></div>
+  <div class="card2"><span class="em">🎫</span><b>Your journey, saved</b><p>Kilometres travelled and chai sipped live only in your browser. Copy your ticket and the window seat travels with you.</p></div>
+ </div>
+ <p class="sign">Designed with chai &amp; code by <span>Anik</span> ☕<small>Kalysta Express · a make-believe train on real airwaves</small></p>
+</div></section>
+<footer><p>A first concept for kalysta.in. The train, stations and passengers are make-believe; the train sounds and built-in tunes are generated by the page. Live stations come from the community directory radio-browser.info and belong to their broadcasters.</p></footer>
+
+<script>{
+const $=i=>document.getElementById(i),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let S={km:0,chai:0,nm:'',vol:65,last:null,berth:'S'+(1+Math.random()*9|0)+' '+(1+Math.random()*72|0)};
+try{Object.assign(S,JSON.parse(localStorage.getItem('kx')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('kx',JSON.stringify(S))}catch(e){}};
+const show=()=>{$('km').textContent=(S.km<10?S.km.toFixed(1):Math.round(S.km))+' km';$('ch').textContent=S.chai;$('bt').textContent=S.berth};
+$('nm').value=S.nm;if(S.vol!=null)$('vol').value=S.vol;show();
+
+const ST=[['चायपुर','Chaipur'],['नींदगंज','Neendganj'],['गपशप नगर','Gapshap Nagar'],['पकौड़ा रोड','Pakoda Road'],['देरी जंक्शन','Deri Junction'],['चप्पल टाउन','Chappal Town']];
+
+/* sound */
+let A=null,M,G={},on={rain:false,fan:false,thunder:false,radio:false};
+const names={rain:'Rain',fan:'Fan',thunder:'Thunder',radio:'Radio'},lvl={rain:.22,fan:.13,thunder:.8,radio:.5};
+$('sw').innerHTML=Object.keys(on).map(k=>`<button id="s-${k}" aria-pressed="${on[k]}">${names[k]}</button>`).join('');
+const upd=()=>{for(const k in on){if(k!=='radio')$('s-'+k).setAttribute('aria-pressed',on[k]);if(A)G[k].gain.setTargetAtTime(on[k]?lvl[k]:0,A.currentTime,.2)}$('fan').classList.toggle('on',on.fan)};
+for(const k in on)$('s-'+k).onclick=()=>{on[k]=!on[k];boot();upd()};
+const vol=()=>($('vol').value/100)**2*1.6;
+let NB;
+function noise(type,f,q,out){const s=A.createBufferSource(),b=A.createBiquadFilter();s.buffer=NB;s.loop=true;b.type=type;b.frequency.value=f;b.Q.value=q;s.connect(b).connect(out);s.start();return b}
+function boot(){
+ if(A){A.resume();return}
+ const C=self.AudioContext||self.webkitAudioContext;if(!C)return;
+ A=new C();A.resume();const c=A.createDynamicsCompressor();M=A.createGain();M.gain.value=vol();M.connect(c).connect(A.destination);
+ for(const k in on){G[k]=A.createGain();G[k].gain.value=0;G[k].connect(M)}
+ NB=A.createBuffer(1,A.sampleRate*3,A.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+ noise('highpass',2200,.3,G.rain);noise('bandpass',600,.4,G.rain);
+ const t=A.createGain(),o=A.createOscillator(),og=A.createGain();t.gain.value=.7;o.frequency.value=7;og.gain.value=.3;o.connect(og).connect(t.gain);o.start();t.connect(G.fan);noise('bandpass',420,.6,t);
+ $('go').hidden=true;nt=A.currentTime+.4;wt=nt;setInterval(sched,60);upd();
+ setTimeout(()=>horn(),900);
+}
+function hit(t,f,g,len,out,type='lowpass'){const s=A.createBufferSource(),b=A.createBiquadFilter(),e=A.createGain();s.buffer=NB;b.type=type;b.frequency.value=f;e.gain.setValueAtTime(g,t);e.gain.exponentialRampToValueAtTime(.001,t+len);s.connect(b).connect(e).connect(out);s.start(t,Math.random()*2);s.stop(t+len)}
+function note(t,f,len,g,type,vib=0,cut=2400){const o=A.createOscillator(),e=A.createGain(),b=A.createBiquadFilter();o.type=type;o.frequency.setValueAtTime(f*.985,t);o.frequency.exponentialRampToValueAtTime(f,t+.07);b.type='lowpass';b.frequency.value=cut;
+ if(vib){const v=A.createOscillator(),vg=A.createGain();v.frequency.value=5.2;vg.gain.value=f*vib;v.connect(vg).connect(o.frequency);v.start(t+.12);v.stop(t+len+.2)}
+ e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(g,t+.03);e.gain.setTargetAtTime(g*.55,t+.05,len*.4);e.gain.setTargetAtTime(0,t+len*.85,.07);o.connect(b).connect(e).connect(G.radio);o.start(t);o.stop(t+len+.5)}
+function horn(){if(!A)return;duck();const t=A.currentTime;[277,349,415].forEach(f=>{const o=A.createOscillator(),b=A.createBiquadFilter(),e=A.createGain();o.type='sawtooth';o.frequency.value=f;b.type='lowpass';b.frequency.value=900;e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(.09,t+.15);e.gain.setValueAtTime(.09,t+1.2);e.gain.linearRampToValueAtTime(0,t+1.9);o.connect(b).connect(e).connect(M);o.start(t);o.stop(t+2)})}
+const R=[
+ {n:'Raat Rani 88.4',d:'Slow flute for a rainy window',bpm:66,root:293.7,sc:[0,2,4,7,9],kind:0},
+ {n:'Disco Dabba 93.1',d:'Synth and claps from a wedding hall',bpm:112,root:220,sc:[0,2,3,5,7,8,10],kind:1},
+ {n:'Dheere Dheere 101.6',d:'Sleepy keys for the upper berth',bpm:76,root:261.6,sc:[0,2,4,5,7,9,11],kind:2}];
+let ri=0,nt=0,wt=0,step=0,ph=[],deg=3;
+const hz=(r,d)=>r.root*2**((r.sc[((d%r.sc.length)+r.sc.length)%r.sc.length]+12*Math.floor(d/r.sc.length))/12);
+function phrase(r){const p=[];for(let i=0;i<16;i++){if(i%4==0||Math.random()<(r.kind==1?.5:.28)){deg=Math.max(-1,Math.min(r.sc.length+3,deg+[-2,-1,-1,1,1,2][Math.random()*6|0]));p.push(deg)}else p.push(null)}p[14]=p[15]=null;p[12]=0;return p}
+function sched(){
+ if(A.state!='running')return;const now=A.currentTime;
+ if(nt<now)nt=now+.05;
+ while(nt<now+.25){const r=R[ri],q=60/r.bpm/2,s=step%16,bar=(step/16|0)%4;if(s==0&&bar%2==0)ph=phrase(r);
+  if(on.radio){const d=ph[s];let n=1;while(s+n<16&&ph[s+n]==null)n++;
+   const b=[0,3,4,0][bar];
+   if(r.kind==0){if(d!=null)note(nt,hz(r,d)*2,q*n,.2,'sine',.009);if(s%8==0){note(nt,r.root/2,q*8,.1,'triangle');note(nt,r.root*.75,q*8,.06,'triangle')}if(s%4==0)hit(nt,180,.5,.18,G.radio);if(s%4==3)hit(nt,900,.12,.06,G.radio,'bandpass')}
+   if(r.kind==1){if(d!=null)note(nt,hz(r,d)*2,q*Math.min(n,2),.09,'square',.006,1900);note(nt,hz(r,b)/(s%2?2:4),q*.7,.2,'sawtooth',0,500);if(s%2==0)hit(nt,130,.9,.15,G.radio);else hit(nt,7000,.12,.04,G.radio,'highpass');if(s%4==2)hit(nt,1500,.35,.12,G.radio,'bandpass')}
+   if(r.kind==2){if(d!=null)note(nt,hz(r,d),q*n,.16,'triangle',.003,1500);if(s%8==0)[0,2,4].forEach(x=>note(nt,hz(r,b+x)/2,q*7,.07,'triangle',0,900));if(s%8==0)hit(nt,140,.6,.2,G.radio);if(s%8==4)hit(nt,1200,.2,.1,G.radio,'bandpass')}}
+  nt+=q;step++}
+}
+$('go').onclick=()=>{boot();if(!cur)startLive()};
+$('vol').oninput=()=>{if(A)M.gain.setTargetAtTime(vol(),A.currentTime,.05)};
+$('tune').onclick=()=>{ri=(ri+1)%R.length;$('st').textContent=R[ri].n;$('sd').textContent=R[ri].d;step=0;deg=3;on.radio=true;boot();hit(A.currentTime,2500,.3,.35,M,'bandpass');upd()};
+$('horn').onclick=()=>{A?horn():boot()};
+$('chai').onclick=()=>{S.chai++;show();save();$('cc').textContent='Chai: '+S.chai};
+if(S.chai)$('cc').textContent='Chai: '+S.chai;
+let halt=0;
+$('chain').onclick=()=>{if(halt>0)return;halt=9;duck();if(A)hit(A.currentTime,3200,.3,1.4,M,'bandpass')};
+$('nm').oninput=()=>{S.nm=$('nm').value;save()};
+function ticketBlob(){return new Promise((res,rej)=>{try{
+ const W=1240,H=660,cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');
+ const rr=(x,y,w,h,r)=>{c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()};
+ c.fillStyle='#12302d';c.fillRect(0,0,W,H);
+ rr(36,36,W-72,H-72,30);c.fillStyle='#fff8e3';c.fill();
+ c.save();rr(36,36,W-72,H-72,30);c.clip();c.fillStyle='#cf2e26';c.fillRect(36,36,W-72,150);
+ c.fillStyle='#ffd9d4';c.font='700 32px "Baloo 2",Mukta,sans-serif';c.fillText('कलिस्ता एक्सप्रेस',80,98);
+ c.fillStyle='#fff';c.font='800 62px "Baloo 2",Mukta,sans-serif';c.fillText('KALYSTA EXPRESS',78,160);
+ c.fillStyle='#ffd31c';rr(W-316,70,236,80,12);c.fill();c.fillStyle='#111';c.textAlign='center';c.font='800 32px "Baloo 2",sans-serif';c.fillText('ADMIT ONE',W-198,124);c.textAlign='left';c.restore();
+ c.fillStyle='#8d6d55';c.font='600 24px Mukta,sans-serif';c.fillText('PASSENGER',80,258);
+ c.fillStyle='#2a1a12';c.font='800 66px "Baloo 2",sans-serif';c.fillText((S.nm.trim()||'A mystery passenger').slice(0,22),80,326);
+ c.strokeStyle='#cdb088';c.lineWidth=2;c.setLineDash([11,9]);c.beginPath();c.moveTo(80,372);c.lineTo(W-80,372);c.stroke();c.setLineDash([]);
+ const stat=[['TRAVELLED',(S.km<10?S.km.toFixed(1):Math.round(S.km))+' km'],['CHAI',String(S.chai)],['BERTH',S.berth]];
+ stat.forEach((s,i)=>{const x=80+i*372;c.fillStyle='#8d6d55';c.font='600 24px Mukta,sans-serif';c.fillText(s[0],x,442);c.fillStyle='#1d4f91';c.font='800 58px "Baloo 2",sans-serif';c.fillText(s[1],x,506)});
+ c.fillStyle='#cf2e26';c.font='800 48px "Baloo 2",sans-serif';c.fillText('kalysta.in',80,588);
+ c.fillStyle='#2a1a12';c.font='600 27px Mukta,sans-serif';c.fillText('Come sit by the window.',360,585);
+ cv.toBlob(b=>b?res(b):rej(0),'image/png');
+}catch(e){rej(e)}})}
+$('copy').onclick=async()=>{const btn=$('copy');let blob=null;try{blob=await ticketBlob()}catch(e){}
+ if(blob&&navigator.clipboard&&window.ClipboardItem){try{await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);btn.textContent='Ticket copied — paste to share';setTimeout(()=>btn.textContent='Copy ticket to share',2600);return}catch(e){}}
+ if(blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='kalysta-ticket.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);btn.textContent='Ticket image saved';setTimeout(()=>btn.textContent='Copy ticket to share',2600);return}
+ const t=`Kalysta Express, berth ${S.berth}\n${S.nm.trim()||'A mystery passenger'} travelled ${S.km.toFixed(1)} km and drank ${S.chai} chai.\nCome sit by the window: kalysta.in`;try{await navigator.clipboard.writeText(t);btn.textContent='Copied'}catch(e){btn.textContent='Copy was blocked here'}setTimeout(()=>btn.textContent='Copy ticket to share',2600)};
+
+/* live radio: country from the browser, distance only if the visitor agrees */
+const API=['de1','nl1','at1','all'].map(x=>`https://${x}.api.radio-browser.info`),CC=['IN','US','GB','CA','AU','AE','SG','NP','BD','PK','LK','DE','FR','ZA','MY','NZ'];
+const dn=new Intl.DisplayNames(['en'],{type:'region'}),tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'';
+const TZ={'Asia/Kolkata':'IN','Asia/Calcutta':'IN','Asia/Dubai':'AE','Asia/Singapore':'SG','Asia/Kathmandu':'NP','Asia/Katmandu':'NP','Asia/Dhaka':'BD','Asia/Karachi':'PK','Asia/Colombo':'LK','Europe/London':'GB','Europe/Berlin':'DE','Europe/Paris':'FR','Asia/Kuala_Lumpur':'MY','Africa/Johannesburg':'ZA','Pacific/Auckland':'NZ'};
+const lr=(navigator.language||'').match(/-([A-Z]{2})\b/);let home=TZ[tz]||(lr&&lr[1])||'IN',ipCity='';if(!CC.includes(home))CC.unshift(home);
+$('cy').innerHTML=CC.map(k=>`<option value="${k}">${dn.of(k)}</option>`).join('');$('cy').value=home;
+let list=[],pos=null,cur=null,req=0,lastStation=null,duckT=0,armed=false,skipN=0;const au=new Audio();au.preload='none';
+function armAutostart(){if(armed||cur||!lastStation)return;armed=true;const x=lastStation;au.src=x.url_resolved;au.volume=$('vol').value/100;
+ au.play().then(()=>{if(cur)return;cur=x;on.radio=false;$('s-radio').setAttribute('aria-pressed',true);$('st').textContent=x.name.trim();$('sd').textContent='Live now';skipN=0;S.last={name:x.name,url_resolved:x.url_resolved,stationuuid:x.stationuuid};save();relist();msg('Playing '+x.name.trim()+'. Tap it again to stop.');if(x.stationuuid)fetch(`${API[0]}/json/url/${x.stationuuid}`).catch(()=>{})})
+ .catch(()=>{au.removeAttribute('src')})}
+const duck=()=>{if(!cur)return;au.volume=Math.max(0,($('vol').value/100)*.22);clearTimeout(duckT);duckT=setTimeout(()=>{if(cur)au.volume=$('vol').value/100},1000)};
+const msg=t=>$('ls').textContent=t;
+const far=x=>{if(!pos||x.geo_lat==null||x.geo_long==null)return Infinity;const q=Math.PI/180,a=Math.sin((x.geo_lat-pos[0])*q/2)**2+Math.cos(pos[0]*q)*Math.cos(x.geo_lat*q)*Math.sin((x.geo_long-pos[1])*q/2)**2;return 12742*Math.asin(Math.sqrt(a))};
+function rows(sample,arr){arr=arr||list;$('ll').replaceChildren(...arr.slice(0,40).map(x=>{const b=document.createElement('button'),n=document.createElement('b'),m=document.createElement('small'),fm=x.name.match(/\b(8[89]|9\d|10[0-8])\.\d\b/),d=far(x);
+ n.textContent=x.name.trim();m.textContent=[fm&&fm[0]+' FM',d<1/0?Math.round(d)+' km away':x.state].filter(Boolean).join(', ')||'Online station';b.append(n,m);b.setAttribute('aria-pressed',cur===x);b.disabled=!!sample;b.onclick=()=>play(x);return b}))}
+async function find(){const my=++req,k=$('cy').value;msg('Finding stations…');
+ for(const a of API){try{const r=await fetch(`${a}/json/stations/search?countrycode=${k}&hidebroken=true&is_https=true&order=clickcount&reverse=true&limit=${pos?500:80}`,{signal:AbortSignal.timeout(8000)});if(!r.ok)throw 0;const j=await r.json();if(my!==req)return;
+  const seen=new Set(),isFM=x=>/\b(8[89]|9\d|10[0-8])\.\d\b/.test(x.name)?1:0;list=j.filter(x=>x.name&&!x.hls&&/^https:/.test(x.url_resolved)&&!seen.has(x.url_resolved)&&seen.add(x.url_resolved));renderFeat(list.slice(0,10));list.sort((p,q)=>(isFM(q)-isFM(p))||(pos?far(p)-far(q):0));
+  relist();if(!cur&&!lastStation&&list.length){const top=list.find(s=>s.url_resolved);if(top){lastStation=top;$('st').textContent=top.name.trim();$('sd').textContent='Ready — tap Radio to play';armAutostart()}}msg(list.length?(pos?(ipCity?`Stations near ${ipCity}, ${dn.of(k)}`:`Nearest stations in ${dn.of(k)}`):`Popular stations in ${dn.of(k)}`)+'. Tap one to listen.':`No playable stations found for ${dn.of(k)}. Try another country.`);return}catch(e){if(my!==req)return}}
+ list=[['Sample City FM 91.9','Mumbai'],['Sample Old Hits 104.8','Delhi'],['Sample Tamil Radio 98.3','Chennai'],['Sample News Radio','Bengaluru']].map(([name,state])=>({name,state}));renderFeat([]);rows(1);
+ msg('Live stations cannot be reached from here. These four are samples to show the layout. The built-in tunes above still play.')}
+const quiet=()=>{cur=null;au.pause();au.removeAttribute('src');$('s-radio').setAttribute('aria-pressed',false)};
+function play(x){boot();if(cur===x){quiet();relist();msg('Live radio off.');return}
+ cur=x;lastStation=x;on.radio=false;upd();$('s-radio').setAttribute('aria-pressed',true);$('st').textContent=x.name.trim();$('sd').textContent='Connecting…';relist();au.src=x.url_resolved;au.volume=$('vol').value/100;
+ au.play().then(()=>{if(cur!==x)return;$('sd').textContent='Live now';skipN=0;S.last={name:x.name,url_resolved:x.url_resolved,stationuuid:x.stationuuid};save();msg('Playing '+x.name.trim()+'. Tap it again to stop.');if(x.stationuuid)fetch(`${API[0]}/json/url/${x.stationuuid}`).catch(()=>{})}).catch(e=>{if(cur===x)lost()})}
+const lost=()=>{if(!cur)return;const dead=cur,n=dead.name.trim(),i=list.indexOf(dead);quiet();relist();
+ if(skipN<4){const next=list.slice(i+1).find(s=>s.url_resolved&&s!==dead)||list.find(s=>s.url_resolved&&s!==dead);if(next){skipN++;msg(n+' is down — trying '+next.name.trim()+'…');play(next);return}}
+ skipN=0;msg(n+' is not answering. Pick another station.')};
+const tuneName=()=>{$('st').textContent=R[ri].n;$('sd').textContent=R[ri].d};
+au.onerror=lost;$('vol').addEventListener('input',()=>{au.volume=$('vol').value/100;S.vol=+$('vol').value;save()});
+$('tune').addEventListener('click',()=>{if(cur){quiet();relist();msg('Back to the built-in tunes.')}});
+const startLive=()=>{const x=lastStation||list.find(s=>s.url_resolved);if(x)play(x);else msg('Stations are still loading — pick a country or wait a moment.')};
+const filtered=()=>{const el=$('lq'),q=el?el.value.toLowerCase().trim():'';return q?list.filter(s=>(s.name||'').toLowerCase().includes(q)||(s.state||'').toLowerCase().includes(q)):list};
+const relist=()=>rows(0,filtered());
+if($('lq'))$('lq').oninput=relist;
+$('s-radio').onclick=()=>{boot();if(cur){quiet();relist();msg('Live radio off.')}else startLive()};
+$('cy').onchange=()=>{pos=null;find()};
+$('near').onclick=()=>{if(!navigator.geolocation)return msg('This browser cannot share a location. Pick a country instead.');msg('Asking for your location…');navigator.geolocation.getCurrentPosition(p=>{pos=[p.coords.latitude,p.coords.longitude];$('cy').value=home;find()},()=>msg('Location was not shared. Showing stations by country instead.'),{timeout:10000,maximumAge:6e5})};
+/* guess the visitor's country and rough position from their IP, so nearest stations load with no prompt */
+async function ipLocate(){for(const u of['https://ipwho.is/','https://ipapi.co/json/']){try{const r=await fetch(u,{signal:AbortSignal.timeout(6000)});const j=await r.json();if(j.success===false)continue;const cc=(j.country_code||'').toUpperCase();if(!cc)continue;ipCity=j.city||'';if(!CC.includes(cc)){CC.unshift(cc);$('cy').innerHTML=CC.map(k=>`<option value="${k}">${dn.of(k)}</option>`).join('')}$('cy').value=cc;home=cc;const la=+j.latitude,lo=+j.longitude;if(isFinite(la)&&isFinite(lo))pos=[la,lo];find();return}catch(e){}}}
+function renderFeat(arr){const f=$('feat');f.replaceChildren();f.style.display=arr.length?'':'none';if(!arr.length)return;const lab=document.createElement('span');lab.className='fl';lab.textContent='Popular:';f.append(lab);arr.forEach(s=>{const b=document.createElement('button');b.className='chip';const nm=s.name.trim();b.textContent=nm.length>24?nm.slice(0,22)+'…':nm;b.title=nm;b.onclick=()=>play(s);f.append(b)})}
+$('s-radio').setAttribute('aria-pressed',true);
+const firstGesture=e=>{if(e.target&&e.target.closest&&e.target.closest('button,select,input,label,a'))return;document.removeEventListener('pointerdown',firstGesture,true);document.removeEventListener('keydown',firstGesture,true);if(!cur)startLive()};
+document.addEventListener('pointerdown',firstGesture,true);document.addEventListener('keydown',firstGesture,true);
+if(S.last&&S.last.url_resolved){lastStation=S.last;$('st').textContent=(S.last.name||'').trim();$('sd').textContent='Resume — tap Radio to play';armAutostart()}
+find();ipLocate();
+
+/* window */
+const cv=$('cv'),c=cv.getContext('2d');let W=0,H=0,X=700,v=1,last=0,sv=0,shoot=null,shootT=5,flash=0,flashT=3,bolt=null;
+function thunder(){if(!A)return;const t=A.currentTime;
+ const c=A.createBufferSource(),cb=A.createBiquadFilter(),ce=A.createGain();c.buffer=NB;c.loop=true;cb.type='bandpass';cb.frequency.value=500;cb.Q.value=.6;ce.gain.setValueAtTime(0,t);ce.gain.linearRampToValueAtTime(.45,t+.015);ce.gain.exponentialRampToValueAtTime(.02,t+.35);c.connect(cb).connect(ce).connect(G.thunder);c.start(t);c.stop(t+.4);
+ for(const[dl,fr,du,pk,lf]of[[.02,120,2.6,.85,5.5],[.2,70,3.7,.7,3.6]]){const s=A.createBufferSource(),b=A.createBiquadFilter(),e=A.createGain();s.buffer=NB;s.loop=true;b.type='lowpass';b.frequency.value=fr;b.Q.value=.5;const st=t+dl;e.gain.setValueAtTime(.001,st);e.gain.linearRampToValueAtTime(pk,st+.1);e.gain.exponentialRampToValueAtTime(.001,st+du);const lfo=A.createOscillator(),lg=A.createGain();lfo.type='sine';lfo.frequency.value=lf;lg.gain.value=pk*.5;lfo.connect(lg).connect(e.gain);lfo.start(st);lfo.stop(st+du);s.connect(b).connect(e).connect(G.thunder);s.start(st);s.stop(st+du+.2)}}
+const h=n=>{const x=Math.sin(n*127.1+31.7)*43758.5;return x-Math.floor(x)};
+const size=()=>{const d=Math.min(devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*d;cv.height=H*d;c.setTransform(d,0,0,d,0,0);draw(last)};
+const GAP=11000,PL=1900;
+const each=(sp,p,pad,fn)=>{const o=X*p;for(let i=Math.floor((o-pad)/sp);i*sp<o+W+pad;i++)fn(i*sp-o,i)};
+const ridge=(y,a,p,col,k)=>{c.fillStyle=col;c.beginPath();c.moveTo(0,H);for(let x=0;x<=W+8;x+=8){const t=(x+X*p)/k;c.lineTo(x,H*(y-a*(Math.sin(t)+.5*Math.sin(t*2.3+1)+.25*Math.sin(t*5.1))))}c.lineTo(W,H);c.fill()};
+const rect=(x,y,w,q,f)=>{c.fillStyle=f;c.fillRect(x,y,w,q)};
+function palm(x,y,s,f){c.strokeStyle=c.fillStyle=f;c.lineWidth=s*.06;c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+s*.05,y-s*.5,x+s*.16,y-s);c.stroke();for(let i=0;i<7;i++){const a=Math.PI*(1.05+i*.15)+(i%2)*.1,ex=x+s*.16+Math.cos(a)*s*.45,ey=y-s+Math.sin(a)*s*.2+s*.14;c.beginPath();c.moveTo(x+s*.16,y-s);c.quadraticCurveTo((x+s*.16+ex)/2,y-s*1.25,ex,ey);c.quadraticCurveTo((x+s*.16+ex)/2,y-s*1.05,x+s*.16,y-s);c.fill()}}
+function tree(x,y,s,f){rect(x-s*.04,y-s*.5,s*.08,s*.5,f);c.beginPath();for(const[a,b,r]of[[0,-.75,.3],[-.25,-.6,.22],[.26,-.58,.24]]){c.moveTo(x+a*s+r*s,y+b*s);c.arc(x+a*s,y+b*s,r*s,0,7)}c.fill()}
+function hut(x,y,s,i){rect(x,y-s*.5,s,s*.5,'#2a2f63');c.fillStyle='#4a3a6b';c.beginPath();c.moveTo(x-s*.12,y-s*.48);c.lineTo(x+s*.5,y-s*.95);c.lineTo(x+s*1.12,y-s*.48);c.fill();rect(x+s*.16,y-s*.36,s*.2,s*.2,h(i)>.3?'#ffc46b':'#1b1f4a');rect(x+s*.6,y-s*.38,s*.22,s*.38,'#ff9d52')}
+function bag(x,y,s,col){rect(x,y-s,s*1.5,s,col);rect(x,y-s,s*1.5,s*.16,'rgba(0,0,0,.2)');rect(x+s*.55,y-s-s*.16,s*.4,s*.18,col)}
+function dog(x,y,s){rect(x,y-s*.42,s,s*.24,'#5f4a39');c.fillStyle='#5f4a39';c.beginPath();c.arc(x,y-s*.34,s*.17,0,7);c.fill();rect(x+s*.06,y-s*.2,s*.08,s*.2,'#5f4a39');rect(x+s*.82,y-s*.2,s*.08,s*.2,'#5f4a39');rect(x+s*.95,y-s*.52,s*.2,s*.07,'#5f4a39')}
+function cow(x,y,s){rect(x,y-s*.5,s*1.1,s*.38,'#cfc6b6');c.fillStyle='#cfc6b6';c.beginPath();c.arc(x,y-s*.46,s*.19,0,7);c.fill();rect(x+s*.08,y-s*.12,s*.09,s*.12,'#cfc6b6');rect(x+s*.9,y-s*.12,s*.09,s*.12,'#cfc6b6');rect(x-s*.09,y-s*.6,s*.05,s*.13,'#cfc6b6')}
+function figure(p,y,s,f){c.fillStyle=f;c.beginPath();c.moveTo(p-s*.13,y);c.quadraticCurveTo(p-s*.16,y-s*.72,p,y-s*.73);c.quadraticCurveTo(p+s*.16,y-s*.72,p+s*.13,y);c.fill();c.fillStyle='#6b4230';c.beginPath();c.arc(p,y-s*.84,s*.1,0,7);c.fill();c.fillStyle='#17132b';c.beginPath();c.arc(p,y-s*.87,s*.105,Math.PI,0);c.fill()}
+function platform(sx,y){
+ for(const lx of[sx+150,sx+PL-190]){rect(lx-4,y-H*.5,8,H*.5,'#24242c');rect(lx-24,y-H*.5,48,9,'#24242c');for(const dx of[-18,18]){c.fillStyle='rgba(255,214,130,.16)';c.beginPath();c.arc(lx+dx,y-H*.5+14,26,0,7);c.fill();c.fillStyle='#ffd982';c.beginPath();c.arc(lx+dx,y-H*.5+14,6,0,7);c.fill()}}
+ for(const bxx of[sx+500,sx+1160]){rect(bxx,y-H*.05,H*.15,H*.02,'#6a5340');rect(bxx,y-H*.1,H*.15,H*.016,'#6a5340');rect(bxx+2,y-H*.05,H*.014,H*.05,'#3a2d22');rect(bxx+H*.13,y-H*.05,H*.014,H*.05,'#3a2d22')}
+ figure(sx+525,y-H*.05,H*.14,'#c98b2e');
+ bag(sx+690,y,H*.06,'#8a3b2e');bag(sx+732,y,H*.045,'#3b5a8a');
+ {const px=sx+840,s=H*.3;c.fillStyle='#cf2e26';c.beginPath();c.moveTo(px-s*.13,y);c.quadraticCurveTo(px-s*.16,y-s*.72,px,y-s*.73);c.quadraticCurveTo(px+s*.16,y-s*.72,px+s*.13,y);c.fill();c.fillStyle='#6b4230';c.beginPath();c.arc(px,y-s*.84,s*.1,0,7);c.fill();rect(px-s*.3,y-s*1.04,s*.6,s*.16,'#7a4a2a')}
+ dog(sx+1000,y,H*.12);
+ cow(sx+130,y,H*.2);
+ figure(sx+90,y,H*.26,'#2f7d6b');figure(sx+770,y,H*.24,'#b03a6a');figure(sx+1250,y,H*.28,'#d8a13a');
+ {const gx=sx+PL-60;rect(gx,y-H*.5,7,H*.5,'#20242e');rect(gx-16,y-H*.5,40,54,'#14171f');c.fillStyle='#ff3b30';c.beginPath();c.arc(gx+4,y-H*.5+15,8,0,7);c.fill();c.fillStyle='#2b8a3e';c.beginPath();c.arc(gx+4,y-H*.5+38,8,0,7);c.fill();c.fillStyle='rgba(255,59,48,.33)';c.beginPath();c.arc(gx+4,y-H*.5+15,16,0,7);c.fill()}
+ {const hx=sx+PL*.28;c.strokeStyle='#333';c.lineWidth=3;c.beginPath();c.moveTo(hx,H*.19);c.lineTo(hx,H*.25);c.moveTo(hx+130,H*.19);c.lineTo(hx+130,H*.25);c.stroke();rect(hx-8,H*.25,146,H*.05,'#1d4f91');c.fillStyle='#fff';c.textAlign='center';c.font=`700 ${H*.03}px Mukta,sans-serif`;c.fillText('प्लेटफ़ॉर्म १',hx+65,H*.288);c.textAlign='left'}
+ c.fillStyle='#d8dbe0';for(let i=0;i<6;i++){c.beginPath();c.ellipse(sx+220+i*260,H*.183,5,3,0,0,7);c.fill()}
+ {const cx=sx+PL*.5,cy=H*.31,r=H*.048;c.fillStyle='#fff8e3';c.beginPath();c.arc(cx,cy,r,0,7);c.fill();c.strokeStyle='#111';c.lineWidth=4;c.stroke();c.lineWidth=3;c.beginPath();c.moveTo(cx,cy);c.lineTo(cx,cy-r*.6);c.moveTo(cx,cy);c.lineTo(cx+r*.5,cy+r*.2);c.stroke()}
+}
+function draw(t){
+ if(!W)return;let g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#141a4b');g.addColorStop(.6,'#50468f');g.addColorStop(.8,'#a8628f');c.fillStyle=g;c.fillRect(0,0,W,H);
+ c.fillStyle='#fff';for(let i=0;i<50;i++){c.globalAlpha=.25+h(i)*.6;c.fillRect(h(i+9)*W,h(i+70)*H*.45,1.6,1.6)}c.globalAlpha=1;
+ const mx=W*.74,my=H*.2,mr=Math.min(W,H)*.085;c.fillStyle='rgba(255,240,205,.13)';c.beginPath();c.arc(mx,my,mr*1.9,0,7);c.fill();c.fillStyle='#fff0cd';c.beginPath();c.arc(mx,my,mr,0,7);c.fill();c.fillStyle='#ecd7ac';for(const[a,b,r]of[[-.3,-.2,.2],[.3,.25,.26],[.15,-.45,.12]]){c.beginPath();c.arc(mx+a*mr,my+b*mr,r*mr,0,7);c.fill()}
+ ridge(.62,.07,.02,'#5b4b8c',190);ridge(.7,.045,.06,'#3e3b78',140);
+ each(150,.14,90,(x,i)=>{const y=H*.76;h(i)>.5?palm(x+h(i+3)*70,y,H*.2,'#2c2f68'):tree(x+h(i+3)*70,y,H*.16,'#2c2f68')});
+ rect(0,H*.75,W,H,'#262a5c');
+ each(330,.3,200,(x,i)=>{if(h(i+40)>.35)hut(x+h(i)*130,H*.86,H*.16,i)});
+ rect(0,H*.85,W,H,'#1c2350');
+ each(260,.55,200,(x,i)=>{const s=H*(.3+h(i)*.16);h(i+5)>.45?tree(x+h(i)*150,H*.96,s,'#141a40'):palm(x+h(i)*150,H*.96,s*1.2,'#141a40')});
+ rect(0,H*.93,W,H,'#0f1433');
+ const k=Math.max(0,Math.round((X-600)/GAP)),sx=(k||1)*GAP-X;
+ each(620,1,40,x=>{if(x>sx-30&&x<sx+PL)return;rect(x,H*.08,9,H,'#0a0e27');rect(x-26,H*.13,61,6,'#0a0e27')});
+ c.strokeStyle='#0a0e27';c.lineWidth=2;each(620,1,640,x=>{c.beginPath();c.moveTo(x,H*.13);c.quadraticCurveTo(x+310,H*.21,x+620,H*.13);c.stroke()});
+ if(sx<W+50&&sx>-PL-50){const y=H*.84,n=ST[((k||1)-1)%ST.length];
+  rect(sx,H*.12,PL,H*.07,'#7a2f3b');rect(sx,H*.19,PL,5,'#ffdf9e');rect(sx,H*.19,PL,H*.65,'#5a5288');rect(sx,H*.6,PL,H*.24,'#6d5f8f');
+  for(let i=0;i<8;i++){const p=sx+60+i*255;rect(p,H*.19,12,H*.65,'#5d7f86');rect(p+90,H*.22,60,6,'#fff8dc')}
+  rect(sx,y,PL,H*.16,'#8b7d86');rect(sx,y,PL,7,'#ffd31c');
+  const bw=Math.min(330,W*.62),bh=H*.27,bx=sx+PL/2-bw/2,by=H*.38;rect(bx+20,by,9,y-by,'#222');rect(bx+bw-29,by,9,y-by,'#222');rect(bx,by,bw,bh,'#111');rect(bx+4,by+4,bw-8,bh-8,'#ffd31c');c.fillStyle='#111';c.textAlign='center';c.font=`800 ${bh*.32}px "Baloo 2",Mukta,sans-serif`;c.fillText(n[0],bx+bw/2,by+bh*.42,bw-24);c.fillText(n[1],bx+bw/2,by+bh*.82,bw-24);
+  const q=sx+330;rect(q,H*.52,170,y-H*.52,'#1f6b63');rect(q-10,H*.45,190,H*.08,'#cf2e26');rect(q+10,H*.57,150,H*.1,'#ffe3a3');c.fillStyle='#fff';c.font=`800 ${H*.06}px "Baloo 2",sans-serif`;c.fillText('चाय',q+85,H*.51);
+  platform(sx,y);
+  for(const[a,f,z]of[[230,'#cf2e26',.3],[560,'#1d4f91',.27],[1290,'#e8a13a',.29],[1370,'#5b2d6e',.24],[1600,'#1f6b63',.3]]){const p=sx+a,s=H*z;c.fillStyle=f;c.beginPath();c.moveTo(p-s*.14,y);c.quadraticCurveTo(p-s*.17,y-s*.75,p,y-s*.76);c.quadraticCurveTo(p+s*.17,y-s*.75,p+s*.14,y);c.fill();c.fillStyle='#6b4230';c.beginPath();c.arc(p,y-s*.87,s*.11,0,7);c.fill();c.fillStyle='#17132b';c.beginPath();c.arc(p,y-s*.9,s*.115,Math.PI,0);c.fill()}}
+ for(let i=0;i<16;i++){const fx=((h(i)*W+Math.sin(t/1600+i*1.3)*44)%W+W)%W,fy=H*.5+h(i+40)*H*.46+Math.sin(t/1100+i*2.1)*15,a=(.3+.4*Math.sin(t/520+i*3))*(on.rain?.25:1);if(a>0){c.globalAlpha=a;c.fillStyle='#ffe59a';c.beginPath();c.arc(fx,fy,2.3,0,7);c.fill()}}c.globalAlpha=1;
+ if(shoot){c.strokeStyle=`rgba(255,255,255,${Math.max(0,shoot.life)})`;c.lineWidth=2.4;c.lineCap='round';c.beginPath();c.moveTo(shoot.x,shoot.y);c.lineTo(shoot.x-shoot.vx*.09,shoot.y-shoot.vy*.09);c.stroke();c.lineCap='butt'}
+ if(on.rain){c.strokeStyle='rgba(215,228,255,.38)';c.lineWidth=1.4;c.beginPath();for(let i=0;i<110;i++){const sp=.9+h(i)*.7,y=(h(i+200)*H+t*sp*.8)%(H+40)-20,x=((h(i+90)*W-t*.25*v*sp)%W+W)%W,l=12+h(i)*14;c.moveTo(x,y);c.lineTo(x-l*(.2+.6*v),y+l)}c.stroke()}
+ if(flash>0){const fade=Math.min(1,flash/.5),flk=(.4+.6*Math.abs(Math.sin(flash*44)))*fade;c.fillStyle=`rgba(228,239,255,${.55*flk})`;c.fillRect(0,0,W,H);
+  if(bolt&&flash>.4){c.strokeStyle=`rgba(244,250,255,${(flash-.4)/.2})`;c.lineWidth=3;c.shadowColor='#d6e8ff';c.shadowBlur=20;c.beginPath();c.moveTo(bolt[0][0],bolt[0][1]);for(let i=1;i<bolt.length;i++)c.lineTo(bolt[i][0],bolt[i][1]);c.stroke();c.shadowBlur=0}}
+}
+function tick(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;
+ const k=Math.max(1,Math.ceil((X-PL)/GAP)),near=X>k*GAP-W-200&&X<k*GAP+PL;
+ if(halt>0)halt-=dt;const go=halt>0?0:near?.38:1;v+=(go-v)*Math.min(1,dt*.9);if(v<.01)v=0;
+ X+=v*430*dt;if(A&&A.state=='running')S.km+=v*82/3600*dt;
+ const n=ST[(k-1)%ST.length][1];if($('nx').textContent!=n)$('nx').textContent=n;
+ shootT-=dt;if(shootT<=0&&W){shoot={x:W*(.12+h(k+last)*.6),y:H*(.05+h(k)*.12),vx:300,vy:150,life:1};shootT=9+h(last)*14}
+ if(shoot){shoot.x+=shoot.vx*dt;shoot.y+=shoot.vy*dt;if((shoot.life-=dt)<=0)shoot=null}
+ flashT-=dt;if(on.thunder&&flashT<=0){flash=.6;flashT=2.5+Math.random()*4;if(Math.random()<.65)thunder();let bx=W*(.15+Math.random()*.7),by=0;bolt=[[bx,by]];const segs=7+(Math.random()*5|0);for(let i=0;i<segs;i++){by+=H*.56/segs;bx+=(Math.random()-.5)*W*.14;bolt.push([bx,by])}}if(flash>0)flash-=dt;
+ draw(t);if((sv+=dt)>1){sv=0;show();if(A)save()}requestAnimationFrame(tick)}
+const ro=new ResizeObserver(size);ro.observe(cv);
+if(calm){X=GAP+400;v=1;draw(0)}else requestAnimationFrame(tick);
+}</script>
+</body></html>
