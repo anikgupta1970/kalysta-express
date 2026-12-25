@@ -331,7 +331,13 @@ $('s-radio').setAttribute('aria-pressed',true);
 const firstGesture=e=>{if(e.target&&e.target.closest&&e.target.closest('button,select,input,label,a'))return;document.removeEventListener('pointerdown',firstGesture,true);document.removeEventListener('keydown',firstGesture,true);if(!cur)startLive()};
 document.addEventListener('pointerdown',firstGesture,true);document.addEventListener('keydown',firstGesture,true);
 if(S.last&&S.last.url_resolved){lastStation=S.last;$('st').textContent=(S.last.name||'').trim();$('sd').textContent='Resume — tap Radio to play';armAutostart()}
-setInterval(function(){if(cur&&!au.paused&&window.kxPlayed)window.kxPlayed(10)},10000);
+let playStart=0;
+const flushPlay=()=>{if(!playStart)return;const secs=Math.round((Date.now()-playStart)/1000);playStart=(cur&&!au.paused)?Date.now():0;if(secs>0&&window.kxPlayed)window.kxPlayed(secs)};
+au.addEventListener('playing',()=>{if(!playStart)playStart=Date.now()});
+au.addEventListener('pause',flushPlay);
+document.addEventListener('visibilitychange',flushPlay);
+addEventListener('pagehide',flushPlay);
+setInterval(flushPlay,20000);
 find();ipLocate();
 
 /* window */
@@ -415,7 +421,7 @@ if(calm){X=GAP+400;v=1;draw(0)}else requestAnimationFrame(tick);
 var tEl=document.getElementById('together');
 function fmtH(s){s=Math.max(0,Math.floor(s));if(s<60)return s+(s===1?' second':' seconds');if(s<3600){var m=Math.floor(s/60);return m+(m===1?' minute':' minutes')}var h=s/3600;if(h<72){var hr=Math.round(h);return hr+(hr===1?' hour':' hours')}return Math.round(h/24)+' days'}
 function showTotal(){try{sb.from('stats').select('total_seconds').eq('id',1).single().then(function(r){if(r&&r.data&&tEl){tEl.querySelector('b').textContent=fmtH(r.data.total_seconds);tEl.hidden=false}})}catch(e){}}
-window.kxPlayed=function(secs){try{if(document.visibilityState==='visible')sb.rpc('add_seconds',{secs:Math.min(Math.max(secs|0,0),120)}).then(showTotal)}catch(e){}};
+window.kxPlayed=function(secs){try{sb.rpc('add_seconds',{secs:Math.min(Math.max(secs|0,0),7200)}).then(showTotal)}catch(e){}};
 showTotal();setInterval(showTotal,30000);
 }catch(e){}})();</script>
 </body></html>
