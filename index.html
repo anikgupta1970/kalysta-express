@@ -38,6 +38,8 @@ button{cursor:pointer;min-height:44px;border:0;border-radius:8px;touch-action:ma
 .board h1{font-size:clamp(28px,5vw,44px)}
 .board p{margin:0;font-weight:700;font-size:18px;line-height:1.2}
 .next{font-weight:600;margin:0}.next b{display:block;font-size:22px;line-height:1.2}
+.topr{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.aboard{background:#12302d;color:#dff0ea;border-radius:999px;padding:5px 13px;font-weight:700;font-size:14px;display:inline-flex;align-items:center;gap:6px}.aboard b{color:#ffd31c}
 .main{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:22px}
 .win{position:relative;height:clamp(300px,54vh,540px);border:14px solid #c9d2d1;border-radius:26px;box-shadow:0 0 0 3px #64827c,0 9px 0 3px #6a9d8d,inset 0 0 0 3px #64827c;overflow:hidden;background:#151b46}
 .win canvas{position:absolute;inset:0;width:100%;height:100%}
@@ -88,7 +90,7 @@ button{cursor:pointer;min-height:44px;border:0;border-radius:8px;touch-action:ma
 <section class="coach"><div class="in">
  <div class="top">
   <div class="board"><p lang="hi">कलिस्ता एक्सप्रेस</p><h1>Kalysta Express</h1></div>
-  <p class="next">Next station <b id="nx">Chaipur</b></p>
+  <div class="topr"><p class="next">Next station <b id="nx">Chaipur</b></p><div class="aboard" id="aboard" hidden>🎧 <b id="ab">1</b> aboard</div></div>
  </div>
  <div class="main">
   <div>
@@ -390,4 +392,6 @@ function tick(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;
 const ro=new ResizeObserver(size);ro.observe(cv);
 if(calm){X=GAP+400;v=1;draw(0)}else requestAnimationFrame(tick);
 }</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>(function(){try{if(!window.supabase)return;var sb=window.supabase.createClient('https://sapkzammnafsfaoqlzfp.supabase.co','sb_publishable_1dz-pr_dfKJviSpDdC__wA_CxqaYeDe');var id=Math.random().toString(36).slice(2);var ch=sb.channel('kalysta-aboard',{config:{presence:{key:id}}});function upd(){try{var n=Object.keys(ch.presenceState()).length||1;document.getElementById('ab').textContent=n;document.getElementById('aboard').hidden=false}catch(e){}}ch.on('presence',{event:'sync'},upd).subscribe(function(s){if(s==='SUBSCRIBED')ch.track({t:1})})}catch(e){}})();</script>
 </body></html>
