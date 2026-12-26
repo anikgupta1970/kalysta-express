@@ -132,7 +132,7 @@ body.stream .soverlay{display:flex;justify-content:space-between;align-items:fle
   <button class="chai" id="chai"><svg viewBox="0 0 92 120" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"><path class="steam" d="M34 28c-8-9 8-13 0-23"/><path class="steam s2" d="M56 28c-8-9 8-13 0-23"/></g><path d="M16 36h60l-9 80H25z" fill="#d7ecec"/><path d="M19 48h54l-7 62H26z" fill="#b8682c"/><path d="M19 48h54l-1 8H20z" fill="#dc9a58"/><path d="M30 38l5 76M46 38v76M62 38l-5 76" stroke="#fff" stroke-width="3" opacity=".45"/></svg><span id="cc">Buy chai</span></button>
  </div>
  <section class="live"><div class="lh"><h2>Live radio</h2><label for="cy">Country<select id="cy"></select></label><button id="near">Use my location</button></div>
- <div id="favwrap" hidden><p class="favhead">★ Your stations</p><div id="favs"></div></div>
+ <div id="favwrap" hidden><p class="favhead" id="favhead">★ Your stations</p><div id="favs"></div></div>
  <div class="feat" id="feat"></div>
  <p id="ls" role="status">Press Radio on the panel, or tap a station below.</p>
  <input id="lq" class="lq" type="search" placeholder="Search stations by name…" autocomplete="off">
@@ -323,13 +323,13 @@ const msg=t=>$('ls').textContent=t;
 const far=x=>{if(!pos||x.geo_lat==null||x.geo_long==null)return Infinity;const q=Math.PI/180,a=Math.sin((x.geo_lat-pos[0])*q/2)**2+Math.cos(pos[0]*q)*Math.cos(x.geo_lat*q)*Math.sin((x.geo_long-pos[1])*q/2)**2;return 12742*Math.asin(Math.sqrt(a))};
 const favKey=x=>x.stationuuid||x.url_resolved||x.name;
 const isFav=x=>(S.favs||[]).some(f=>favKey(f)===favKey(x));
-function toggleFav(x){S.favs=S.favs||[];const k=favKey(x),i=S.favs.findIndex(f=>favKey(f)===k);if(i>=0)S.favs.splice(i,1);else S.favs.unshift({name:x.name,url_resolved:x.url_resolved,stationuuid:x.stationuuid,state:x.state,geo_lat:x.geo_lat,geo_long:x.geo_long});save();renderFavs();relist()}
+function toggleFav(x){S.favs=S.favs||[];const k=favKey(x),i=S.favs.findIndex(f=>favKey(f)===k);if(i>=0)S.favs.splice(i,1);else{if(S.favs.length>=5){msg('You can save up to 5 stations — remove one first.');return}S.favs.unshift({name:x.name,url_resolved:x.url_resolved,stationuuid:x.stationuuid,state:x.state,geo_lat:x.geo_lat,geo_long:x.geo_long})}save();renderFavs();relist()}
 function card(x,sample){const b=document.createElement('button'),n=document.createElement('b'),m=document.createElement('small'),fm=x.name.match(/\b(8[89]|9\d|10[0-8])\.\d\b/),d=far(x);
  n.textContent=x.name.trim();m.textContent=[fm&&fm[0]+' FM',d<1/0?Math.round(d)+' km away':x.state].filter(Boolean).join(', ')||'Online station';
  if(!sample){const s=document.createElement('span');s.className='star'+(isFav(x)?' on':'');s.textContent=isFav(x)?'★':'☆';s.title='Save station';s.onclick=e=>{e.stopPropagation();toggleFav(x)};b.append(s)}
  b.append(n,m);b.setAttribute('aria-pressed',!!(cur&&favKey(cur)===favKey(x)));b.disabled=!!sample;b.onclick=()=>play(x);return b}
 function rows(sample,arr){arr=arr||list;$('ll').replaceChildren(...arr.slice(0,40).map(x=>card(x,sample)))}
-function renderFavs(){const f=$('favs');if(!f)return;const favs=S.favs||[];$('favwrap').hidden=!favs.length;f.replaceChildren(...favs.map(x=>card(x,0)))}
+function renderFavs(){const f=$('favs');if(!f)return;const favs=S.favs||[];$('favwrap').hidden=!favs.length;var h=$('favhead');if(h)h.textContent='★ Your stations ('+favs.length+'/5)';f.replaceChildren(...favs.map(x=>card(x,0)))}
 async function find(){const my=++req,k=$('cy').value;msg('Finding stations…');
  for(const a of API){try{const r=await fetch(`${a}/json/stations/search?countrycode=${k}&hidebroken=true&is_https=true&order=clickcount&reverse=true&limit=${pos?500:80}`,{signal:AbortSignal.timeout(8000)});if(!r.ok)throw 0;const j=await r.json();if(my!==req)return;
   const seen=new Set(),isFM=x=>/\b(8[89]|9\d|10[0-8])\.\d\b/.test(x.name)?1:0;list=j.filter(x=>x.name&&!x.hls&&/^https:/.test(x.url_resolved)&&!seen.has(x.url_resolved)&&seen.add(x.url_resolved));renderFeat(list.slice(0,10));list.sort((p,q)=>(isFM(q)-isFM(p))||(pos?far(p)-far(q):0));
