@@ -513,7 +513,7 @@ function build(){
 function noScroll(e){e.preventDefault()}
 function noKey(e){var k=e.keyCode;if(k===32||k===33||k===34||k===35||k===36||k===38||k===40)e.preventDefault()}
 function lock(v){try{var m=v?'addEventListener':'removeEventListener';window[m]('wheel',noScroll,{passive:false});window[m]('touchmove',noScroll,{passive:false});window[m]('keydown',noKey,false)}catch(e){}}
-function end(){on=false;lock(false);block.style.display='none';hole.style.display='none';box.style.display='none';try{localStorage.setItem('kx_tour','1')}catch(e){}}
+function end(){on=false;lock(false);block.style.display='none';hole.style.display='none';box.style.display='none';try{localStorage.setItem('kx_tour','1')}catch(e){}try{window.scrollTo({top:0,behavior:'smooth'})}catch(e){window.scrollTo(0,0)}}
 function position(e){var r=e.getBoundingClientRect(),p=8;
  hole.style.left=(r.left-p)+'px';hole.style.top=(r.top-p)+'px';hole.style.width=(r.width+p*2)+'px';hole.style.height=(r.height+p*2)+'px';
  var bw=box.offsetWidth,bh=box.offsetHeight;
