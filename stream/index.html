@@ -53,6 +53,7 @@ body.stream .soverlay{display:flex;justify-content:space-between;align-items:fle
 .board h1{font-size:clamp(28px,5vw,44px)}
 .board p{margin:0;font-weight:700;font-size:18px;line-height:1.2}
 .next{font-weight:600;margin:0}.next b{display:block;font-size:22px;line-height:1.2}
+.topr{display:flex;flex-direction:column;align-items:flex-end;gap:2px}.clock{margin:0;font-family:"Baloo 2",sans-serif;font-weight:800;font-size:clamp(22px,3vw,30px);line-height:1;color:#12302d}
 .aboard{position:absolute;top:12px;right:12px;z-index:3;background:rgba(10,20,40,.72);backdrop-filter:blur(5px);color:#eef3f2;border-radius:999px;padding:6px 13px;font-weight:700;font-size:13px;display:inline-flex;align-items:center;gap:6px;box-shadow:0 2px 8px rgba(0,0,0,.3)}.aboard b{color:#ffd31c}
 .viewbtn{position:absolute;top:12px;left:12px;z-index:3;min-height:0;background:rgba(10,20,40,.72);backdrop-filter:blur(5px);color:#eef3f2;border-radius:999px;padding:7px 14px;font-weight:700;font-size:13px;box-shadow:0 2px 8px rgba(0,0,0,.3)}.viewbtn:hover{background:rgba(10,20,40,.92)}
 .main{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:22px}
@@ -114,7 +115,7 @@ body.stream .soverlay{padding:14px 16px}body.stream .soverlay b{font-size:17px}b
 <section class="coach"><div class="in">
  <div class="top">
   <div class="board"><p lang="hi">कलिस्ता एक्सप्रेस</p><h1>Kalysta Express</h1></div>
-  <p class="next">Next station <b id="nx">Chaipur</b></p>
+  <div class="topr"><p class="clock" id="clock">—:—</p><p class="next">Next station <b id="nx">Chaipur</b></p></div>
  </div>
  <div class="main">
   <div>
@@ -229,6 +230,12 @@ try{Object.assign(S,JSON.parse(localStorage.getItem('kx')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('kx',JSON.stringify(S))}catch(e){}};
 const show=()=>{$('km').textContent=(S.km<10?S.km.toFixed(1):Math.round(S.km))+' km';$('ch').textContent=S.chai;$('bt').textContent=S.berth};
 $('nm').value=S.nm;if(S.vol!=null)$('vol').value=S.vol;show();
+function clk(){try{$('clock').textContent=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}catch(e){}}clk();setInterval(clk,1000);
+var wakeLock=null;
+function reqWake(){try{if('wakeLock' in navigator&&document.visibilityState==='visible'&&!wakeLock){navigator.wakeLock.request('screen').then(function(w){wakeLock=w;w.addEventListener('release',function(){wakeLock=null})}).catch(function(){})}}catch(e){}}
+function relWake(){try{if(wakeLock){wakeLock.release();wakeLock=null}}catch(e){}}
+function syncWake(){if(cur||on.rain||on.fan||on.thunder||on.radio)reqWake();else relWake()}
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')syncWake()});
 const THEMES=[{k:'Night',e:'🌙',sky:[[0,'#141a4b'],[.6,'#50468f'],[.8,'#a8628f']],star:1,moon:'#fff0cd',glow:'rgba(255,240,205,.13)',wash:null,op:null,washA:0,haze:'rgba(168,98,143,.33)'},{k:'Sunset',e:'🌅',sky:[[0,'#3a1e4f'],[.5,'#9c2f5a'],[.82,'#ff7a2e']],star:.35,moon:'#ffd89a',glow:'rgba(255,180,110,.22)',wash:'#ff6a12',op:'color',washA:.82,haze:'rgba(255,120,40,.6)'},{k:'Dawn',e:'🌄',sky:[[0,'#223a7a'],[.5,'#7b7fd0'],[.82,'#ffc0a8']],star:.2,moon:'#fff4e0',glow:'rgba(255,230,200,.2)',wash:'#ff5fa0',op:'color',washA:.72,haze:'rgba(255,170,190,.55)'},{k:'Stormy',e:'⛈️',sky:[[0,'#161b26'],[.6,'#2e3540'],[.86,'#525a66']],star:0,moon:null,glow:null,wash:'#808080',op:'saturation',washA:1,haze:'rgba(150,160,172,.5)'}];
 const applyTheme=()=>{const t=THEMES[S.theme||0];$('view').textContent=t.e+' '+t.k};
 $('view').onclick=()=>{if(!calm&&W){fadeImg=snap();fadeT=1}S.theme=((S.theme||0)+1)%THEMES.length;save();applyTheme();if(calm)draw(0)};applyTheme();
@@ -244,7 +251,7 @@ const ST=[['चायपुर','Chaipur'],['नींदगंज','Neendganj']
 let A=null,M,G={},on={rain:false,fan:false,thunder:false,radio:false};
 const names={rain:'Rain',fan:'Fan',thunder:'Thunder',radio:'Radio'},lvl={rain:.22,fan:.13,thunder:.8,radio:.5};
 $('sw').innerHTML=Object.keys(on).map(k=>`<button id="s-${k}" aria-pressed="${on[k]}">${names[k]}</button>`).join('');
-const upd=()=>{for(const k in on){if(k!=='radio')$('s-'+k).setAttribute('aria-pressed',on[k]);if(A)G[k].gain.setTargetAtTime(on[k]?lvl[k]:0,A.currentTime,.2)}$('fan').classList.toggle('on',on.fan)};
+const upd=()=>{for(const k in on){if(k!=='radio')$('s-'+k).setAttribute('aria-pressed',on[k]);if(A)G[k].gain.setTargetAtTime(on[k]?lvl[k]:0,A.currentTime,.2)}$('fan').classList.toggle('on',on.fan);syncWake()};
 for(const k in on)$('s-'+k).onclick=()=>{on[k]=!on[k];boot();upd()};
 const vol=()=>($('vol').value/100)**2*1.6;
 let NB;
@@ -351,7 +358,7 @@ async function find(){const my=++req,k=$('cy').value;msg('Finding stations…');
  list=[['Sample City FM 91.9','Mumbai'],['Sample Old Hits 104.8','Delhi'],['Sample Tamil Radio 98.3','Chennai'],['Sample News Radio','Bengaluru']].map(([name,state])=>({name,state}));renderFeat([]);rows(1);
  msg('Live stations cannot be reached from here. These four are samples to show the layout. The built-in tunes above still play.')}
 function setMedia(x){if(!('mediaSession'in navigator))return;try{navigator.mediaSession.metadata=new MediaMetadata({title:x.name.trim(),artist:'Kalysta Express · live radio',album:x.state||x.country||'Live FM',artwork:[{src:'https://www.kalysta.in/artwork.png',sizes:'512x512',type:'image/png'}]});navigator.mediaSession.playbackState='playing';navigator.mediaSession.setActionHandler('play',function(){au.play().catch(function(){})});navigator.mediaSession.setActionHandler('pause',function(){au.pause()});navigator.mediaSession.setActionHandler('stop',function(){quiet();relist()})}catch(e){}}
-const quiet=()=>{cur=null;au.pause();au.removeAttribute('src');$('s-radio').setAttribute('aria-pressed',false);if('mediaSession'in navigator)navigator.mediaSession.playbackState='none'};
+const quiet=()=>{cur=null;au.pause();au.removeAttribute('src');$('s-radio').setAttribute('aria-pressed',false);if('mediaSession'in navigator)navigator.mediaSession.playbackState='none';syncWake()};
 function play(x){boot();if(cur===x){quiet();relist();msg('Live radio off.');return}
  cur=x;lastStation=x;on.radio=false;upd();$('s-radio').setAttribute('aria-pressed',true);$('st').textContent=x.name.trim();$('sd').textContent='Connecting…';relist();au.src=x.url_resolved;au.volume=$('vol').value/100;
  au.play().then(()=>{if(cur!==x)return;$('sd').textContent='Live now';setMedia(x);skipN=0;S.last={name:x.name,url_resolved:x.url_resolved,stationuuid:x.stationuuid};save();msg('Playing '+x.name.trim()+'. Tap it again to stop.');if(x.stationuuid)fetch(`${API[0]}/json/url/${x.stationuuid}`).catch(()=>{})}).catch(e=>{if(cur===x)lost()})}
