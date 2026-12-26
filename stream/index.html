@@ -472,12 +472,12 @@ var isStream=/[?&]stream\b/.test(location.search)||/\/stream\/?$/.test(location.
 if(!isStream){try{if(!localStorage.getItem('kx_v')){sb.rpc('add_visit').then(function(res){if(res&&res.error)return;try{localStorage.setItem('kx_v','1')}catch(e){}showTotal()})}}catch(e){}}
 }catch(e){}})();</script>
 <style>
-.tourtrig{position:fixed;left:14px;bottom:14px;z-index:300;background:#12302d;color:#fff;border-radius:999px;padding:9px 15px;font-weight:700;font-size:14px;box-shadow:0 3px 12px rgba(0,0,0,.35);cursor:pointer;border:0;min-height:0}
-.tourtrig:hover{background:#1b4a42}
+.tourtrig{position:fixed;left:14px;bottom:14px;z-index:300;background:var(--board);color:#111;border:2px solid #111;border-radius:999px;padding:10px 17px;font-weight:800;font-size:15px;box-shadow:0 4px 14px rgba(0,0,0,.4);cursor:pointer;min-height:0}
+.tourtrig:hover{background:#ffde4d}
 body.stream .tourtrig{display:none}
 .tourblock{position:fixed;top:0;left:0;right:0;bottom:0;z-index:309;background:transparent}
-.tourhole{position:fixed;border-radius:12px;box-shadow:0 0 0 9999px rgba(8,12,24,.74);z-index:310;pointer-events:none;transition:all .25s ease}
-.tourbox{position:fixed;z-index:320;background:#fff8e3;color:#2a1a12;border-radius:14px;padding:15px 17px;box-shadow:0 12px 44px rgba(0,0,0,.45);font-family:Mukta,sans-serif;width:290px;max-width:calc(100vw - 24px)}
+.tourhole{position:fixed;border-radius:12px;border:3px solid #ffd31c;box-shadow:0 0 0 9999px rgba(6,10,22,.86),0 0 24px 5px rgba(255,211,28,.6);z-index:310;pointer-events:none;transition:all .25s ease}
+.tourbox{position:fixed;z-index:320;background:#fff8e3;color:#2a1a12;border:2px solid #ffd31c;border-radius:16px;padding:17px 19px;box-shadow:0 16px 50px rgba(0,0,0,.55);font-family:Mukta,sans-serif;width:300px;max-width:calc(100vw - 24px)}
 .tourbox h4{font-family:"Baloo 2",sans-serif;font-size:19px;margin:0 0 6px;color:#12302d}
 .tourbox p{font-size:14px;margin:0 0 14px;line-height:1.5;color:#5a4636}
 .tourn{display:flex;align-items:center;justify-content:space-between;gap:8px}
