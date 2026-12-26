@@ -119,7 +119,7 @@ body.stream .soverlay{padding:14px 16px}body.stream .soverlay b{font-size:17px}b
  </div>
  <div class="main">
   <div>
-   <p class="clock" id="clock">--:--:--</p>
+   <p class="clock" id="clock">--:-- --</p>
    <div class="win"><canvas id="cv" role="img" aria-label="Night countryside passing outside the train window"></canvas>
     <div class="bars"><i></i><i></i><i></i><i></i></div>
     <button id="go">Board the train</button>
@@ -231,7 +231,7 @@ try{Object.assign(S,JSON.parse(localStorage.getItem('kx')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('kx',JSON.stringify(S))}catch(e){}};
 const show=()=>{$('km').textContent=(S.km<10?S.km.toFixed(1):Math.round(S.km))+' km';$('ch').textContent=S.chai;$('bt').textContent=S.berth};
 $('nm').value=S.nm;if(S.vol!=null)$('vol').value=S.vol;show();
-function clk(){try{$('clock').textContent=new Date().toLocaleTimeString([],{hour12:false,hour:'2-digit',minute:'2-digit',second:'2-digit'})}catch(e){}}clk();setInterval(clk,1000);
+function clk(){try{$('clock').textContent=new Date().toLocaleTimeString([],{hour12:true,hour:'2-digit',minute:'2-digit'})}catch(e){}}clk();setInterval(clk,1000);
 var wakeLock=null;
 function reqWake(){try{if('wakeLock' in navigator&&document.visibilityState==='visible'&&!wakeLock){navigator.wakeLock.request('screen').then(function(w){wakeLock=w;w.addEventListener('release',function(){wakeLock=null})}).catch(function(){})}}catch(e){}}
 function relWake(){try{if(wakeLock){wakeLock.release();wakeLock=null}}catch(e){}}
