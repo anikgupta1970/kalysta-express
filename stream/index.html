@@ -52,8 +52,11 @@ body.stream .soverlay{display:flex;justify-content:space-between;align-items:fle
 .board{background:var(--board);color:#111;border:4px solid #111;border-radius:6px;padding:8px 20px 6px;box-shadow:0 5px 0 #5f9484}
 .board h1{font-size:clamp(28px,5vw,44px)}
 .board p{margin:0;font-weight:700;font-size:18px;line-height:1.2}
-.next{font-weight:600;margin:0}.next b{display:block;font-size:22px;line-height:1.2}
-.topr{display:flex;flex-direction:column;align-items:flex-end;gap:2px}.clock{margin:0;font-family:"Baloo 2",sans-serif;font-weight:800;font-size:clamp(22px,3vw,30px);line-height:1;color:#12302d}
+.next{font-weight:700;margin:0;text-align:right;color:#19463f;font-size:12px;text-transform:uppercase;letter-spacing:.6px}.next b{display:block;font-size:21px;line-height:1.2;text-transform:none;letter-spacing:0}
+.topr{display:flex;flex-direction:column;align-items:flex-end;gap:7px}
+.stnclock{display:inline-flex;align-items:baseline;gap:7px;background:#0c1322;border:2px solid #263758;border-radius:8px;padding:5px 13px;box-shadow:0 3px 0 #091019,inset 0 0 14px rgba(0,0,0,.55)}
+.stnclock span{font-family:"Courier New",monospace;font-weight:700;font-size:clamp(22px,3.2vw,31px);line-height:1;color:#ffb81c;letter-spacing:2px;text-shadow:0 0 9px rgba(255,184,28,.5)}
+.stnclock i{font-style:normal;font-weight:800;font-size:10px;color:#8098c3;letter-spacing:1px}
 .aboard{position:absolute;top:12px;right:12px;z-index:3;background:rgba(10,20,40,.72);backdrop-filter:blur(5px);color:#eef3f2;border-radius:999px;padding:6px 13px;font-weight:700;font-size:13px;display:inline-flex;align-items:center;gap:6px;box-shadow:0 2px 8px rgba(0,0,0,.3)}.aboard b{color:#ffd31c}
 .viewbtn{position:absolute;top:12px;left:12px;z-index:3;min-height:0;background:rgba(10,20,40,.72);backdrop-filter:blur(5px);color:#eef3f2;border-radius:999px;padding:7px 14px;font-weight:700;font-size:13px;box-shadow:0 2px 8px rgba(0,0,0,.3)}.viewbtn:hover{background:rgba(10,20,40,.92)}
 .main{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:22px}
@@ -115,7 +118,7 @@ body.stream .soverlay{padding:14px 16px}body.stream .soverlay b{font-size:17px}b
 <section class="coach"><div class="in">
  <div class="top">
   <div class="board"><p lang="hi">कलिस्ता एक्सप्रेस</p><h1>Kalysta Express</h1></div>
-  <div class="topr"><p class="clock" id="clock">—:—</p><p class="next">Next station <b id="nx">Chaipur</b></p></div>
+  <div class="topr"><div class="stnclock"><span id="clock">--:--</span><i id="tz"></i></div><p class="next">Next halt <b id="nx">Chaipur</b></p></div>
  </div>
  <div class="main">
   <div>
@@ -212,7 +215,7 @@ footer{background:#12302d;color:#dff0ea;padding:24px max(4vw,16px)}footer p{max-
  <h2>The small print, the fun print</h2>
  <p class="by">A little window seat on the internet.</p>
  <div class="cards">
-  <div class="card2"><span class="em">🎧</span><b>Real radio, really live</b><p>Tune into 50,000+ local FM &amp; internet stations worldwide, picked for wherever you happen to be right now.</p></div>
+  <div class="card2"><span class="em">🎧</span><b>Real radio, really live</b><p>Tune into live FM &amp; internet stations picked for wherever you happen to be right now — drawn from a worldwide directory of 50,000+.</p></div>
   <div class="card2"><span class="em">🎹</span><b>Every sound is handmade</b><p>The rain, thunder, fan, horn and little tunes are all generated live in your browser — not a single audio file.</p></div>
   <div class="card2"><span class="em">🚉</span><b>An endless night line</b><p>The countryside, the stations, the chai stall, the coolie and the stray dog are drawn frame by frame as you roll on.</p></div>
   <div class="card2"><span class="em">🎫</span><b>Your journey, saved</b><p>Kilometres travelled and chai sipped live only in your browser. Copy your ticket and the window seat travels with you.</p></div>
@@ -230,7 +233,9 @@ try{Object.assign(S,JSON.parse(localStorage.getItem('kx')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('kx',JSON.stringify(S))}catch(e){}};
 const show=()=>{$('km').textContent=(S.km<10?S.km.toFixed(1):Math.round(S.km))+' km';$('ch').textContent=S.chai;$('bt').textContent=S.berth};
 $('nm').value=S.nm;if(S.vol!=null)$('vol').value=S.vol;show();
-function clk(){try{$('clock').textContent=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}catch(e){}}clk();setInterval(clk,1000);
+function tzLab(){try{var p=new Intl.DateTimeFormat([],{timeZoneName:'short'}).formatToParts(new Date());for(var i=0;i<p.length;i++)if(p[i].type==='timeZoneName')return p[i].value}catch(e){}return''}
+function clk(){try{$('clock').textContent=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}catch(e){}}
+try{$('tz').textContent=tzLab()}catch(e){}clk();setInterval(clk,1000);
 var wakeLock=null;
 function reqWake(){try{if('wakeLock' in navigator&&document.visibilityState==='visible'&&!wakeLock){navigator.wakeLock.request('screen').then(function(w){wakeLock=w;w.addEventListener('release',function(){wakeLock=null})}).catch(function(){})}}catch(e){}}
 function relWake(){try{if(wakeLock){wakeLock.release();wakeLock=null}}catch(e){}}
@@ -501,7 +506,7 @@ var STEPS=[
 {s:'#view',t:'Chase the light 🌅',d:'Night, sunset, dawn, storm — swipe through the moods with one tap.'},
 {s:'.dial',t:'Now playing 📻',d:'Your station lives here. Tap the ★ to keep the ones you love.'},
 {s:'.lh',t:'Radio from your city 📍',d:'We tune into stations near you automatically — or roam the whole world.'},
-{s:'#lq',t:'Find your frequency 🔎',d:'50,000+ stations, one search box. Pin your top 5 favourites.'},
+{s:'#lq',t:'Find your frequency 🔎',d:'Quick-search the stations loaded for your region by name — and pin your top 5 favourites.'},
 {s:'.ticket',t:'Your travel ticket 🎫',d:'Every km and every chai, saved. Copy it, share it, flex it.'}
 ];
 var i=0,hole,block,box,on=false;
