@@ -89,9 +89,11 @@ body.stream .soverlay{display:flex;justify-content:space-between;align-items:fle
 .lh{display:flex;gap:12px 22px;align-items:center;flex-wrap:wrap;margin-bottom:4px}.lh h2{margin-right:auto}.lh label{display:flex;gap:10px;align-items:center;font-weight:600}
 .lh select{font:inherit;min-height:44px;border:0;border-radius:8px;padding:0 12px;background:#fff;color:#12302d;min-width:160px;max-width:200px}
 .lh button{background:var(--board);color:#111;font-weight:700;padding:0 18px;min-height:44px}
-#ls{margin:10px 0 10px}.lq{width:100%;max-width:360px;font:inherit;padding:11px 14px;border:0;border-radius:10px;margin:0 0 14px;background:#fff;color:#12302d}.lq:focus{outline:3px solid var(--board)}#ll{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:10px}
-#ll button{background:#0f2c55;color:#fff;text-align:left;padding:10px 14px;line-height:1.3;overflow-wrap:anywhere}
-#ll button[aria-pressed=true]{background:var(--board);color:#111}#ll b{display:block}#ll small{font-size:14px}
+#ls{margin:10px 0 10px}.lq{width:100%;max-width:360px;font:inherit;padding:11px 14px;border:0;border-radius:10px;margin:0 0 14px;background:#fff;color:#12302d}.lq:focus{outline:3px solid var(--board)}#ll,#favs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:10px}
+#ll button,#favs button{position:relative;background:#0f2c55;color:#fff;text-align:left;padding:10px 34px 10px 14px;line-height:1.3;overflow-wrap:anywhere}
+#ll button[aria-pressed=true],#favs button[aria-pressed=true]{background:var(--board);color:#111}#ll b,#favs b{display:block}#ll small,#favs small{font-size:14px}
+.star{position:absolute;top:7px;right:9px;font-size:19px;color:#ffd31c;line-height:1;cursor:pointer;opacity:.6}.star.on{opacity:1}.star:hover{opacity:1}#ll button[aria-pressed=true] .star,#favs button[aria-pressed=true] .star{color:#12302d}
+#favwrap{margin:0 0 14px}.favhead{color:#ffd31c;font-weight:700;margin:4px 0 8px;font-size:15px}
 @media(max-width:760px){
 .main{grid-template-columns:minmax(0,1fr)}.win{height:44vh;min-height:270px}
 .fan{width:116px}.sw{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:8px}.sw button{font-size:14px;padding:8px 2px}
@@ -130,6 +132,7 @@ body.stream .soverlay{display:flex;justify-content:space-between;align-items:fle
   <button class="chai" id="chai"><svg viewBox="0 0 92 120" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"><path class="steam" d="M34 28c-8-9 8-13 0-23"/><path class="steam s2" d="M56 28c-8-9 8-13 0-23"/></g><path d="M16 36h60l-9 80H25z" fill="#d7ecec"/><path d="M19 48h54l-7 62H26z" fill="#b8682c"/><path d="M19 48h54l-1 8H20z" fill="#dc9a58"/><path d="M30 38l5 76M46 38v76M62 38l-5 76" stroke="#fff" stroke-width="3" opacity=".45"/></svg><span id="cc">Buy chai</span></button>
  </div>
  <section class="live"><div class="lh"><h2>Live radio</h2><label for="cy">Country<select id="cy"></select></label><button id="near">Use my location</button></div>
+ <div id="favwrap" hidden><p class="favhead">★ Your stations</p><div id="favs"></div></div>
  <div class="feat" id="feat"></div>
  <p id="ls" role="status">Press Radio on the panel, or tap a station below.</p>
  <input id="lq" class="lq" type="search" placeholder="Search stations by name…" autocomplete="off">
@@ -148,6 +151,7 @@ body.stream .soverlay{display:flex;justify-content:space-between;align-items:fle
 .ticket dt{font-size:15px}.ticket dd{margin:0;font:800 clamp(24px,4vw,36px)/1.1 "Baloo 2",sans-serif}
 #copy{background:#1d4f91;color:#fff;font-weight:700;padding:10px 20px}
 .wapill{background:#25d366;color:#083a1b;font-weight:800;border-radius:999px;padding:10px 18px;display:inline-flex;align-items:center;gap:8px}.wapill svg{width:20px;height:20px;color:#fff}.wapill:hover{background:#1eb858}
+.resetbtn{background:none;color:#8d6d55;font-weight:600;text-decoration:underline;padding:10px 6px;min-height:0}.resetbtn:hover{color:#a3211a}
 .tkbtns{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:4px}
 .shareline{font-weight:700;color:#a3211a;margin:16px 0 2px;font-size:14px}
 footer{background:#12302d;color:#dff0ea;padding:24px max(4vw,16px)}footer p{max-width:1240px;margin:auto;font-size:14px;line-height:1.6}footer a{color:#ffd31c;font-weight:600}
@@ -157,7 +161,7 @@ footer{background:#12302d;color:#dff0ea;padding:24px max(4vw,16px)}footer p{max-
  <div><h2>Your ticket</h2><p>Every kilometre and every cup counts. It stays saved in this browser, so you can pick up the journey tomorrow night.</p></div>
  <div class="ticket"><label for="nm">Passenger name</label><input id="nm" maxlength="24" autocomplete="off" placeholder="Write your name">
  <dl><div><dt>Travelled</dt><dd id="km">0 km</dd></div><div><dt>Chai</dt><dd id="ch">0</dd></div><div><dt>Berth</dt><dd id="bt">S7 21</dd></div></dl>
- <p class="shareline">Loved the ride? Share it 💚</p><div class="tkbtns"><button id="copy">Copy ticket to share</button><button id="wa" class="wapill" title="Share on WhatsApp"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M16 .4C7.4.4.5 7.3.5 15.9c0 2.8.7 5.5 2.1 7.9L.3 31.6l8-2.1c2.3 1.3 4.9 1.9 7.6 1.9 8.6 0 15.5-6.9 15.5-15.5S24.6.4 16 .4zm0 28.3c-2.4 0-4.7-.6-6.7-1.8l-.5-.3-4.8 1.3 1.3-4.6-.3-.5c-1.3-2.1-2-4.5-2-7 0-7.2 5.9-13 13-13s13 5.9 13 13-5.8 12.9-13 12.9zm7.1-9.7c-.4-.2-2.3-1.1-2.6-1.3-.4-.1-.6-.2-.9.2s-1 1.3-1.2 1.5c-.2.2-.4.3-.8.1s-1.6-.6-3.1-1.9c-1.1-1-1.9-2.3-2.1-2.6-.2-.4 0-.6.2-.8.2-.2.4-.4.5-.6.2-.2.2-.4.4-.6.1-.3 0-.5 0-.7s-.9-2.1-1.2-2.9c-.3-.8-.6-.7-.9-.7h-.7c-.3 0-.7.1-1 .5-.4.4-1.3 1.3-1.3 3.1s1.3 3.6 1.5 3.9c.2.2 2.6 4 6.3 5.6.9.4 1.6.6 2.1.8.9.3 1.7.2 2.3.1.7-.1 2.3-.9 2.6-1.8.3-.9.3-1.6.2-1.8-.1-.1-.3-.2-.7-.4z"/></svg>WhatsApp</button></div></div>
+ <p class="shareline">Loved the ride? Share it 💚</p><div class="tkbtns"><button id="copy">Copy ticket to share</button><button id="wa" class="wapill" title="Share on WhatsApp"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M16 .4C7.4.4.5 7.3.5 15.9c0 2.8.7 5.5 2.1 7.9L.3 31.6l8-2.1c2.3 1.3 4.9 1.9 7.6 1.9 8.6 0 15.5-6.9 15.5-15.5S24.6.4 16 .4zm0 28.3c-2.4 0-4.7-.6-6.7-1.8l-.5-.3-4.8 1.3 1.3-4.6-.3-.5c-1.3-2.1-2-4.5-2-7 0-7.2 5.9-13 13-13s13 5.9 13 13-5.8 12.9-13 12.9zm7.1-9.7c-.4-.2-2.3-1.1-2.6-1.3-.4-.1-.6-.2-.9.2s-1 1.3-1.2 1.5c-.2.2-.4.3-.8.1s-1.6-.6-3.1-1.9c-1.1-1-1.9-2.3-2.1-2.6-.2-.4 0-.6.2-.8.2-.2.4-.4.5-.6.2-.2.2-.4.4-.6.1-.3 0-.5 0-.7s-.9-2.1-1.2-2.9c-.3-.8-.6-.7-.9-.7h-.7c-.3 0-.7.1-1 .5-.4.4-1.3 1.3-1.3 3.1s1.3 3.6 1.5 3.9c.2.2 2.6 4 6.3 5.6.9.4 1.6.6 2.1.8.9.3 1.7.2 2.3.1.7-.1 2.3-.9 2.6-1.8.3-.9.3-1.6.2-1.8-.1-.1-.3-.2-.7-.4z"/></svg>WhatsApp</button><button id="reset" class="resetbtn">Reset journey</button></div></div>
 </div></section>
 </main>
 <style>
@@ -210,7 +214,7 @@ footer{background:#12302d;color:#dff0ea;padding:24px max(4vw,16px)}footer p{max-
 
 <script>{
 const $=i=>document.getElementById(i),calm=matchMedia('(prefers-reduced-motion:reduce)').matches,STREAM=/[?&]stream\b/.test(location.search)||/\/stream\/?$/.test(location.pathname);
-let S={km:0,chai:0,nm:'',vol:65,last:null,theme:0,berth:'S'+(1+Math.random()*9|0)+' '+(1+Math.random()*72|0)};
+let S={km:0,chai:0,nm:'',vol:65,last:null,theme:0,favs:[],berth:'S'+(1+Math.random()*9|0)+' '+(1+Math.random()*72|0)};
 try{Object.assign(S,JSON.parse(localStorage.getItem('kx')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('kx',JSON.stringify(S))}catch(e){}};
 const show=()=>{$('km').textContent=(S.km<10?S.km.toFixed(1):Math.round(S.km))+' km';$('ch').textContent=S.chai;$('bt').textContent=S.berth};
@@ -298,6 +302,7 @@ function ticketBlob(){return new Promise((res,rej)=>{try{
  cv.toBlob(b=>b?res(b):rej(0),'image/png');
 }catch(e){rej(e)}})}
 $('wa').onclick=()=>{const t='🚂📻 Found the coziest corner of the internet — a night train that plays real live radio from your own city, rain on the window and all. Share the ride with someone 👉 https://www.kalysta.in';window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank','noopener')};
+$('reset').onclick=()=>{if(!confirm('Reset your journey? This clears your name, distance travelled and chai count. Your saved stations are kept.'))return;S.km=0;S.chai=0;S.nm='';S.berth='S'+(1+Math.random()*9|0)+' '+(1+Math.random()*72|0);save();show();$('nm').value='';$('cc').textContent='Buy chai'};
 $('copy').onclick=async()=>{const btn=$('copy');let blob=null;try{blob=await ticketBlob()}catch(e){}
  if(blob&&navigator.clipboard&&window.ClipboardItem){try{await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);btn.textContent='Ticket copied — paste to share';setTimeout(()=>btn.textContent='Copy ticket to share',2600);return}catch(e){}}
  if(blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='kalysta-ticket.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);btn.textContent='Ticket image saved';setTimeout(()=>btn.textContent='Copy ticket to share',2600);return}
@@ -316,8 +321,15 @@ function armAutostart(){if(STREAM||armed||cur||!lastStation)return;armed=true;co
 const duck=()=>{if(!cur)return;au.volume=Math.max(0,($('vol').value/100)*.22);clearTimeout(duckT);duckT=setTimeout(()=>{if(cur)au.volume=$('vol').value/100},1000)};
 const msg=t=>$('ls').textContent=t;
 const far=x=>{if(!pos||x.geo_lat==null||x.geo_long==null)return Infinity;const q=Math.PI/180,a=Math.sin((x.geo_lat-pos[0])*q/2)**2+Math.cos(pos[0]*q)*Math.cos(x.geo_lat*q)*Math.sin((x.geo_long-pos[1])*q/2)**2;return 12742*Math.asin(Math.sqrt(a))};
-function rows(sample,arr){arr=arr||list;$('ll').replaceChildren(...arr.slice(0,40).map(x=>{const b=document.createElement('button'),n=document.createElement('b'),m=document.createElement('small'),fm=x.name.match(/\b(8[89]|9\d|10[0-8])\.\d\b/),d=far(x);
- n.textContent=x.name.trim();m.textContent=[fm&&fm[0]+' FM',d<1/0?Math.round(d)+' km away':x.state].filter(Boolean).join(', ')||'Online station';b.append(n,m);b.setAttribute('aria-pressed',cur===x);b.disabled=!!sample;b.onclick=()=>play(x);return b}))}
+const favKey=x=>x.stationuuid||x.url_resolved||x.name;
+const isFav=x=>(S.favs||[]).some(f=>favKey(f)===favKey(x));
+function toggleFav(x){S.favs=S.favs||[];const k=favKey(x),i=S.favs.findIndex(f=>favKey(f)===k);if(i>=0)S.favs.splice(i,1);else S.favs.unshift({name:x.name,url_resolved:x.url_resolved,stationuuid:x.stationuuid,state:x.state,geo_lat:x.geo_lat,geo_long:x.geo_long});save();renderFavs();relist()}
+function card(x,sample){const b=document.createElement('button'),n=document.createElement('b'),m=document.createElement('small'),fm=x.name.match(/\b(8[89]|9\d|10[0-8])\.\d\b/),d=far(x);
+ n.textContent=x.name.trim();m.textContent=[fm&&fm[0]+' FM',d<1/0?Math.round(d)+' km away':x.state].filter(Boolean).join(', ')||'Online station';
+ if(!sample){const s=document.createElement('span');s.className='star'+(isFav(x)?' on':'');s.textContent=isFav(x)?'★':'☆';s.title='Save station';s.onclick=e=>{e.stopPropagation();toggleFav(x)};b.append(s)}
+ b.append(n,m);b.setAttribute('aria-pressed',!!(cur&&favKey(cur)===favKey(x)));b.disabled=!!sample;b.onclick=()=>play(x);return b}
+function rows(sample,arr){arr=arr||list;$('ll').replaceChildren(...arr.slice(0,40).map(x=>card(x,sample)))}
+function renderFavs(){const f=$('favs');if(!f)return;const favs=S.favs||[];$('favwrap').hidden=!favs.length;f.replaceChildren(...favs.map(x=>card(x,0)))}
 async function find(){const my=++req,k=$('cy').value;msg('Finding stations…');
  for(const a of API){try{const r=await fetch(`${a}/json/stations/search?countrycode=${k}&hidebroken=true&is_https=true&order=clickcount&reverse=true&limit=${pos?500:80}`,{signal:AbortSignal.timeout(8000)});if(!r.ok)throw 0;const j=await r.json();if(my!==req)return;
   const seen=new Set(),isFM=x=>/\b(8[89]|9\d|10[0-8])\.\d\b/.test(x.name)?1:0;list=j.filter(x=>x.name&&!x.hls&&/^https:/.test(x.url_resolved)&&!seen.has(x.url_resolved)&&seen.add(x.url_resolved));renderFeat(list.slice(0,10));list.sort((p,q)=>(isFM(q)-isFM(p))||(pos?far(p)-far(q):0));
@@ -337,7 +349,7 @@ au.onerror=lost;$('vol').addEventListener('input',()=>{au.volume=$('vol').value/
 $('tune').addEventListener('click',()=>{if(cur){quiet();relist();msg('Back to the built-in tunes.')}});
 const startLive=()=>{const x=lastStation||list.find(s=>s.url_resolved);if(x)play(x);else msg('Stations are still loading — pick a country or wait a moment.')};
 const filtered=()=>{const el=$('lq'),q=el?el.value.toLowerCase().trim():'';return q?list.filter(s=>(s.name||'').toLowerCase().includes(q)||(s.state||'').toLowerCase().includes(q)):list};
-const relist=()=>rows(0,filtered());
+const relist=()=>rows(0,filtered());renderFavs();
 if($('lq'))$('lq').oninput=relist;
 $('s-radio').onclick=()=>{boot();if(cur){quiet();relist();msg('Live radio off.')}else startLive()};
 $('cy').onchange=()=>{pos=null;find()};
