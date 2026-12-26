@@ -471,4 +471,69 @@ showTotal();setInterval(showTotal,30000);
 var isStream=/[?&]stream\b/.test(location.search)||/\/stream\/?$/.test(location.pathname);
 if(!isStream){try{if(!localStorage.getItem('kx_v')){sb.rpc('add_visit').then(function(res){if(res&&res.error)return;try{localStorage.setItem('kx_v','1')}catch(e){}showTotal()})}}catch(e){}}
 }catch(e){}})();</script>
+<style>
+.tourtrig{position:fixed;left:14px;bottom:14px;z-index:300;background:#12302d;color:#fff;border-radius:999px;padding:9px 15px;font-weight:700;font-size:14px;box-shadow:0 3px 12px rgba(0,0,0,.35);cursor:pointer;border:0;min-height:0}
+.tourtrig:hover{background:#1b4a42}
+body.stream .tourtrig{display:none}
+.tourblock{position:fixed;top:0;left:0;right:0;bottom:0;z-index:309;background:transparent}
+.tourhole{position:fixed;border-radius:12px;box-shadow:0 0 0 9999px rgba(8,12,24,.74);z-index:310;pointer-events:none;transition:all .25s ease}
+.tourbox{position:fixed;z-index:320;background:#fff8e3;color:#2a1a12;border-radius:14px;padding:15px 17px;box-shadow:0 12px 44px rgba(0,0,0,.45);font-family:Mukta,sans-serif;width:290px;max-width:calc(100vw - 24px)}
+.tourbox h4{font-family:"Baloo 2",sans-serif;font-size:19px;margin:0 0 6px;color:#12302d}
+.tourbox p{font-size:14px;margin:0 0 14px;line-height:1.5;color:#5a4636}
+.tourn{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.tourn .tc{font-size:12px;color:#a3824f;font-weight:700}
+.tourbox button{font:inherit;font-weight:700;border-radius:8px;padding:7px 13px;cursor:pointer;border:0;min-height:0}
+.tnext{background:#cf2e26;color:#fff}.tback{background:#e7dcc3;color:#5a4636;margin-left:6px}.tskip{background:none;color:#a3824f;text-decoration:underline;padding:7px 2px}
+</style>
+<button class="tourtrig" id="tourtrig" type="button">🧭 Tour</button>
+<script>(function(){
+var STEPS=[
+{s:'#go',t:'Board the train',d:'Tap to begin — the window comes alive with rain, a passing night and sound.'},
+{s:'#sw',t:'Set the mood',d:'Toggle Rain, Fan and Thunder for ambience — and flip Radio on to play live stations.'},
+{s:'#view',t:'Change the view',d:'Cycle the scene through Night, Sunset, Dawn and Stormy.'},
+{s:'.dial',t:'Now playing',d:'See the current station here, and tap the ★ to save it to your favourites.'},
+{s:'.lh',t:'Live local radio',d:'Stations near you load automatically — switch country or use your exact location.'},
+{s:'#lq',t:'Find a station',d:'Search 50,000+ stations by name; save up to 5 favourites.'},
+{s:'.ticket',t:'Your ticket',d:'Kilometres and chai are saved here. Copy or share your ticket, or reset the journey.'}
+];
+var i=0,hole,block,box,on=false;
+function el(){return document.querySelector(STEPS[i].s)}
+function vis(e){return e&&e.getClientRects().length>0}
+function build(){
+ block=document.createElement('div');block.className='tourblock';block.style.display='none';
+ hole=document.createElement('div');hole.className='tourhole';hole.style.display='none';
+ box=document.createElement('div');box.className='tourbox';box.style.display='none';
+ box.innerHTML='<h4></h4><p></p><div class="tourn"><span class="tc"></span><div><button class="tskip" type="button">Skip</button><button class="tback" type="button">Back</button><button class="tnext" type="button"></button></div></div>';
+ document.body.appendChild(block);document.body.appendChild(hole);document.body.appendChild(box);
+ box.querySelector('.tskip').onclick=end;
+ box.querySelector('.tback').onclick=function(){if(i>0){i--;step()}};
+ box.querySelector('.tnext').onclick=function(){i++;step()};
+}
+function end(){on=false;block.style.display='none';hole.style.display='none';box.style.display='none';try{localStorage.setItem('kx_tour','1')}catch(e){}}
+function step(){
+ while(i<STEPS.length&&!vis(el()))i++;
+ if(i>=STEPS.length){end();return}
+ var e=el();try{e.scrollIntoView({block:'center'})}catch(x){e.scrollIntoView()}
+ setTimeout(function(){draw(e)},260);
+}
+function draw(e){
+ if(!on)return;var r=e.getBoundingClientRect(),p=8;
+ block.style.display='block';
+ hole.style.display='block';hole.style.left=(r.left-p)+'px';hole.style.top=(r.top-p)+'px';hole.style.width=(r.width+p*2)+'px';hole.style.height=(r.height+p*2)+'px';
+ box.querySelector('h4').textContent=STEPS[i].t;box.querySelector('p').textContent=STEPS[i].d;
+ box.querySelector('.tc').textContent=(i+1)+' / '+STEPS.length;
+ box.querySelector('.tback').style.visibility=i>0?'visible':'hidden';
+ box.querySelector('.tnext').textContent=(i>=STEPS.length-1)?'Done':'Next';
+ box.style.display='block';var bw=box.offsetWidth,bh=box.offsetHeight;
+ var top=r.bottom+14;if(top+bh>innerHeight-8)top=r.top-bh-14;if(top<8)top=8;
+ var left=r.left;if(left+bw>innerWidth-8)left=innerWidth-bw-8;if(left<8)left=8;
+ box.style.left=left+'px';box.style.top=top+'px';
+}
+function start(){i=0;on=true;step()}
+build();
+document.getElementById('tourtrig').onclick=start;
+window.addEventListener('resize',function(){if(on){var e=el();if(vis(e))draw(e)}});
+var isStream=/[?&]stream\b/.test(location.search)||/\/stream\/?$/.test(location.pathname);
+if(!isStream){try{if(!localStorage.getItem('kx_tour')){localStorage.setItem('kx_tour','1');setTimeout(start,1600)}}catch(e){}}
+})();</script>
 </body></html>
