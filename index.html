@@ -74,7 +74,8 @@ body.stream .soverlay{display:flex;justify-content:space-between;align-items:fle
 .table{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:end;margin-top:-34px;position:relative}
 .radio{background:linear-gradient(#e2473d,#b9241d);color:#fff;border-radius:16px;padding:16px;display:grid;grid-template-columns:130px minmax(0,1fr);gap:18px;align-items:center;max-width:640px;box-shadow:0 8px 0 #0f2c55;border:2px solid #7d1611}
 .grille{border-radius:10px;background:radial-gradient(circle,#4c0f0b 2.2px,transparent 2.6px) 0 0/10px 10px,#d9382f;min-height:110px;border:2px solid #7d1611}
-.dial{background:#fff3c9;color:#3a1a10;border-radius:8px;padding:6px 12px;font-weight:700;line-height:1.3}
+.dial{position:relative;background:#fff3c9;color:#3a1a10;border-radius:8px;padding:6px 44px 6px 12px;font-weight:700;line-height:1.3}
+.favcur{position:absolute;top:50%;right:8px;transform:translateY(-50%);background:none;border:0;font-size:26px;color:#c98b2e;cursor:pointer;min-height:0;padding:4px;line-height:1}.favcur.on{color:#e0960a}.favcur[hidden]{display:none}
 .dial small{display:block;font-size:14px;font-weight:400}
 .ctl{display:flex;gap:10px;margin-top:12px;align-items:center;flex-wrap:wrap}
 .ctl button{background:#3a0f0c;color:#fff;padding:6px 14px;font-weight:600}
@@ -126,7 +127,7 @@ body.stream .soverlay{display:flex;justify-content:space-between;align-items:fle
  </div>
  <div class="berth"><div class="table">
   <div class="radio"><div class="grille" aria-hidden="true"></div><div>
-   <div class="dial"><span id="st">Finding your station…</span><small id="sd">Nearest FM — loading</small></div>
+   <div class="dial"><button id="favcur" class="favcur" title="Save this station" hidden>☆</button><span id="st">Finding your station…</span><small id="sd">Nearest FM — loading</small></div>
    <div class="ctl"><button id="tune">Change station</button><label for="vol">Volume<input id="vol" type="range" min="0" max="100" value="65"></label></div>
   </div></div>
   <button class="chai" id="chai"><svg viewBox="0 0 92 120" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"><path class="steam" d="M34 28c-8-9 8-13 0-23"/><path class="steam s2" d="M56 28c-8-9 8-13 0-23"/></g><path d="M16 36h60l-9 80H25z" fill="#d7ecec"/><path d="M19 48h54l-7 62H26z" fill="#b8682c"/><path d="M19 48h54l-1 8H20z" fill="#dc9a58"/><path d="M30 38l5 76M46 38v76M62 38l-5 76" stroke="#fff" stroke-width="3" opacity=".45"/></svg><span id="cc">Buy chai</span></button>
@@ -330,6 +331,8 @@ function card(x,sample){const b=document.createElement('button'),n=document.crea
  b.append(n,m);b.setAttribute('aria-pressed',!!(cur&&favKey(cur)===favKey(x)));b.disabled=!!sample;b.onclick=()=>play(x);return b}
 function rows(sample,arr){arr=arr||list;$('ll').replaceChildren(...arr.slice(0,40).map(x=>card(x,sample)))}
 function renderFavs(){const f=$('favs');if(!f)return;const favs=S.favs||[];$('favwrap').hidden=!favs.length;var h=$('favhead');if(h)h.textContent='★ Your stations ('+favs.length+'/5)';f.replaceChildren(...favs.map(x=>card(x,0)))}
+function updFavCur(){var b=$('favcur');if(!b)return;if(cur){b.hidden=false;var fv=isFav(cur);b.textContent=fv?'★':'☆';b.classList.toggle('on',fv)}else b.hidden=true}
+$('favcur').onclick=()=>{if(cur)toggleFav(cur)};
 async function find(){const my=++req,k=$('cy').value;msg('Finding stations…');
  for(const a of API){try{const r=await fetch(`${a}/json/stations/search?countrycode=${k}&hidebroken=true&is_https=true&order=clickcount&reverse=true&limit=${pos?500:80}`,{signal:AbortSignal.timeout(8000)});if(!r.ok)throw 0;const j=await r.json();if(my!==req)return;
   const seen=new Set(),isFM=x=>/\b(8[89]|9\d|10[0-8])\.\d\b/.test(x.name)?1:0;list=j.filter(x=>x.name&&!x.hls&&/^https:/.test(x.url_resolved)&&!seen.has(x.url_resolved)&&seen.add(x.url_resolved));renderFeat(list.slice(0,10));list.sort((p,q)=>(isFM(q)-isFM(p))||(pos?far(p)-far(q):0));
@@ -349,7 +352,7 @@ au.onerror=lost;$('vol').addEventListener('input',()=>{au.volume=$('vol').value/
 $('tune').addEventListener('click',()=>{if(cur){quiet();relist();msg('Back to the built-in tunes.')}});
 const startLive=()=>{const x=lastStation||list.find(s=>s.url_resolved);if(x)play(x);else msg('Stations are still loading — pick a country or wait a moment.')};
 const filtered=()=>{const el=$('lq'),q=el?el.value.toLowerCase().trim():'';return q?list.filter(s=>(s.name||'').toLowerCase().includes(q)||(s.state||'').toLowerCase().includes(q)):list};
-const relist=()=>rows(0,filtered());renderFavs();
+const relist=()=>{rows(0,filtered());renderFavs();updFavCur()};renderFavs();updFavCur();
 if($('lq'))$('lq').oninput=relist;
 $('s-radio').onclick=()=>{boot();if(cur){quiet();relist();msg('Live radio off.')}else startLive()};
 $('cy').onchange=()=>{pos=null;find()};
