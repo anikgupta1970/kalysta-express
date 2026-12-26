@@ -465,7 +465,7 @@ if(STREAM){document.body.classList.add('stream');lvl.rain=.12;on.rain=true;on.fa
 var tEl=document.getElementById('together');
 function fmtH(s){s=Math.max(0,Math.floor(s));if(s<60)return s+(s===1?' second':' seconds');if(s<3600){var m=Math.floor(s/60);return m+(m===1?' minute':' minutes')}var h=s/3600;if(h<72){var hr=Math.round(h);return hr+(hr===1?' hour':' hours')}return Math.round(h/24)+' days'}
 var vEl=document.getElementById('visitors');
-function showTotal(){try{sb.from('stats').select('*').eq('id',1).single().then(function(r){if(!r||!r.data)return;if(tEl&&r.data.total_seconds!=null){tEl.querySelector('b').textContent=fmtH(r.data.total_seconds);tEl.hidden=false}if(vEl&&r.data.visits!=null){vEl.querySelector('b').textContent=Number(r.data.visits).toLocaleString();vEl.hidden=false}})}catch(e){}}
+function showTotal(){try{sb.from('stats').select('*').eq('id',1).single().then(function(r){if(!r||!r.data)return;if(tEl&&r.data.total_seconds!=null){tEl.querySelector('b').textContent=fmtH(r.data.total_seconds);tEl.hidden=false}if(vEl&&r.data.visits!=null){var vn=Number(r.data.visits);vEl.querySelector('b').textContent=vn<10?'<10':vn.toLocaleString();vEl.hidden=false}})}catch(e){}}
 window.kxPlayed=function(secs){try{sb.rpc('add_seconds',{secs:Math.min(Math.max(secs|0,0),7200)}).then(showTotal)}catch(e){}};
 showTotal();setInterval(showTotal,30000);
 var isStream=/[?&]stream\b/.test(location.search)||/\/stream\/?$/.test(location.pathname);
