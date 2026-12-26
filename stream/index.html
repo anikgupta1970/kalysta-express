@@ -535,8 +535,9 @@ function content(){box.querySelector('h4').textContent=STEPS[i].t;box.querySelec
 function step(){
  while(i<STEPS.length&&!vis(el()))i++;
  if(i>=STEPS.length){end();return}
- var e=el();try{e.scrollIntoView({block:'center'})}catch(x){try{e.scrollIntoView()}catch(y){}}
+ var e=el();try{e.scrollIntoView({block:'center',behavior:'instant'})}catch(x){try{e.scrollIntoView({block:'center'})}catch(y){}}
  block.style.display='block';hole.style.display='block';box.style.display='block';content();position(e);
+ requestAnimationFrame(function(){position(e);requestAnimationFrame(function(){position(e)})});
 }
 function track(){if(!on)return;var e=el();if(vis(e))position(e);requestAnimationFrame(track)}
 function start(){i=0;on=true;lock(true);step();requestAnimationFrame(track)}
