@@ -29,8 +29,11 @@ button{cursor:pointer;min-height:44px;border:0;border-radius:8px;touch-action:ma
 :focus-visible{outline:3px solid #12302d;outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 body.stream{overflow:hidden;background:#000}
-body.stream,html:has(body.stream){height:100%;overflow:hidden}
 body.stream .win{position:fixed;left:0;top:0;width:100%;height:100vh;height:100svh;height:100dvh;max-width:none;margin:0;border:0;border-radius:0;box-shadow:none;z-index:50}
+.rotate{display:none}
+body.stream .rotate{align-items:center;justify-content:center;text-align:center;position:fixed;inset:0;z-index:200;background:#0c1430;color:#fff;font-family:"Baloo 2",sans-serif;font-weight:800;font-size:clamp(20px,6vw,30px);padding:30px;flex-direction:column;gap:10px}
+body.stream .rotate small{font:600 15px Mukta,sans-serif;color:#9fb6d6}
+@media (orientation:portrait) and (max-width:900px){body.stream .rotate{display:flex}}
 body.stream .top,body.stream .side,body.stream #go,body.stream .berth,body.stream .tk,body.stream .fun,body.stream footer,body.stream .say,body.stream .aboard,body.stream .viewbtn,body.stream .bars{display:none!important}
 body.stream .coach,body.stream .coach>.in,body.stream .main,body.stream .main>div{display:block;margin:0;padding:0;max-width:none;gap:0}
 .soverlay{display:none}
@@ -329,16 +332,18 @@ const far=x=>{if(!pos||x.geo_lat==null||x.geo_long==null)return Infinity;const q
 const favKey=x=>x.stationuuid||x.url_resolved||x.name;
 const isFav=x=>(S.favs||[]).some(f=>favKey(f)===favKey(x));
 function toggleFav(x){S.favs=S.favs||[];const k=favKey(x),i=S.favs.findIndex(f=>favKey(f)===k);if(i>=0)S.favs.splice(i,1);else{if(S.favs.length>=5){msg('You can save up to 5 stations — remove one first.');return}S.favs.unshift({name:x.name,url_resolved:x.url_resolved,stationuuid:x.stationuuid,state:x.state,geo_lat:x.geo_lat,geo_long:x.geo_long})}save();renderFavs();relist()}
+function toSig(ms){try{if(window.AbortSignal&&AbortSignal.timeout)return AbortSignal.timeout(ms)}catch(e){}try{var c=new AbortController();setTimeout(function(){try{c.abort()}catch(e){}},ms);return c.signal}catch(e){}return undefined}
+function setKids(el,arr){if(el.replaceChildren){el.replaceChildren.apply(el,arr)}else{el.innerHTML='';for(var i=0;i<arr.length;i++)el.appendChild(arr[i])}}
 function card(x,sample){const b=document.createElement('button'),n=document.createElement('b'),m=document.createElement('small'),fm=x.name.match(/\b(8[89]|9\d|10[0-8])\.\d\b/),d=far(x);
  n.textContent=x.name.trim();m.textContent=[fm&&fm[0]+' FM',d<1/0?Math.round(d)+' km away':x.state].filter(Boolean).join(', ')||'Online station';
- if(!sample){const s=document.createElement('span');s.className='star'+(isFav(x)?' on':'');s.textContent=isFav(x)?'★':'☆';s.title='Save station';s.onclick=e=>{e.stopPropagation();toggleFav(x)};b.append(s)}
- b.append(n,m);b.setAttribute('aria-pressed',!!(cur&&favKey(cur)===favKey(x)));b.disabled=!!sample;b.onclick=()=>play(x);return b}
-function rows(sample,arr){arr=arr||list;$('ll').replaceChildren(...arr.slice(0,40).map(x=>card(x,sample)))}
-function renderFavs(){const f=$('favs');if(!f)return;const favs=S.favs||[];$('favwrap').hidden=!favs.length;var h=$('favhead');if(h)h.textContent='★ Your stations ('+favs.length+'/5)';f.replaceChildren(...favs.map(x=>card(x,0)))}
+ if(!sample){const s=document.createElement('span');s.className='star'+(isFav(x)?' on':'');s.textContent=isFav(x)?'★':'☆';s.title='Save station';s.onclick=e=>{e.stopPropagation();toggleFav(x)};b.appendChild(s)}
+ b.appendChild(n);b.appendChild(m);b.setAttribute('aria-pressed',!!(cur&&favKey(cur)===favKey(x)));b.disabled=!!sample;b.onclick=()=>play(x);return b}
+function rows(sample,arr){arr=arr||list;setKids($('ll'),arr.slice(0,40).map(x=>card(x,sample)))}
+function renderFavs(){const f=$('favs');if(!f)return;const favs=S.favs||[];$('favwrap').hidden=!favs.length;var h=$('favhead');if(h)h.textContent='★ Your stations ('+favs.length+'/5)';setKids(f,favs.map(x=>card(x,0)))}
 function updFavCur(){var b=$('favcur');if(!b)return;if(cur){b.hidden=false;var fv=isFav(cur);b.textContent=fv?'★':'☆';b.classList.toggle('on',fv)}else b.hidden=true}
 $('favcur').onclick=()=>{if(cur)toggleFav(cur)};
 async function find(){const my=++req,k=$('cy').value;msg('Finding stations…');
- for(const a of API){try{const r=await fetch(`${a}/json/stations/search?countrycode=${k}&hidebroken=true&is_https=true&order=clickcount&reverse=true&limit=${pos?500:80}`,{signal:AbortSignal.timeout(8000)});if(!r.ok)throw 0;const j=await r.json();if(my!==req)return;
+ for(const a of API){try{const r=await fetch(`${a}/json/stations/search?countrycode=${k}&hidebroken=true&is_https=true&order=clickcount&reverse=true&limit=${pos?500:80}`,{signal:toSig(8000)});if(!r.ok)throw 0;const j=await r.json();if(my!==req)return;
   const seen=new Set(),isFM=x=>/\b(8[89]|9\d|10[0-8])\.\d\b/.test(x.name)?1:0;list=j.filter(x=>x.name&&!x.hls&&/^https:/.test(x.url_resolved)&&!seen.has(x.url_resolved)&&seen.add(x.url_resolved));renderFeat(list.slice(0,10));list.sort((p,q)=>(isFM(q)-isFM(p))||(pos?far(p)-far(q):0));
   relist();if(!cur&&!lastStation&&list.length){const top=list.find(s=>s.url_resolved);if(top){lastStation=top;$('st').textContent=top.name.trim();$('sd').textContent='Ready — tap Radio to play';armAutostart()}}msg(list.length?(pos?(ipCity?`Stations near ${ipCity}, ${dn.of(k)}`:`Nearest stations in ${dn.of(k)}`):`Popular stations in ${dn.of(k)}`)+'. Tap one to listen.':`No playable stations found for ${dn.of(k)}. Try another country.`);return}catch(e){if(my!==req)return}}
  list=[['Sample City FM 91.9','Mumbai'],['Sample Old Hits 104.8','Delhi'],['Sample Tamil Radio 98.3','Chennai'],['Sample News Radio','Bengaluru']].map(([name,state])=>({name,state}));renderFeat([]);rows(1);
@@ -362,8 +367,8 @@ $('s-radio').onclick=()=>{boot();if(cur){quiet();relist();msg('Live radio off.')
 $('cy').onchange=()=>{pos=null;find()};
 $('near').onclick=()=>{if(!navigator.geolocation)return msg('This browser cannot share a location. Pick a country instead.');msg('Asking for your location…');navigator.geolocation.getCurrentPosition(p=>{pos=[p.coords.latitude,p.coords.longitude];$('cy').value=home;find()},()=>msg('Location was not shared. Showing stations by country instead.'),{timeout:10000,maximumAge:6e5})};
 /* guess the visitor's country and rough position from their IP, so nearest stations load with no prompt */
-async function ipLocate(){for(const u of['https://ipwho.is/','https://ipapi.co/json/']){try{const r=await fetch(u,{signal:AbortSignal.timeout(6000)});const j=await r.json();if(j.success===false)continue;const cc=(j.country_code||'').toUpperCase();if(!cc)continue;ipCity=j.city||'';if(!CC.includes(cc)){CC.unshift(cc);$('cy').innerHTML=CC.map(k=>`<option value="${k}">${dn.of(k)}</option>`).join('')}$('cy').value=cc;home=cc;const la=+j.latitude,lo=+j.longitude;if(isFinite(la)&&isFinite(lo))pos=[la,lo];find();return}catch(e){}}}
-function renderFeat(arr){const f=$('feat');f.replaceChildren();f.style.display=arr.length?'':'none';if(!arr.length)return;const lab=document.createElement('span');lab.className='fl';lab.textContent='Popular:';f.append(lab);arr.forEach(s=>{const b=document.createElement('button');b.className='chip';const nm=s.name.trim();b.textContent=nm.length>24?nm.slice(0,22)+'…':nm;b.title=nm;b.onclick=()=>play(s);f.append(b)})}
+async function ipLocate(){for(const u of['https://ipwho.is/','https://ipapi.co/json/']){try{const r=await fetch(u,{signal:toSig(6000)});const j=await r.json();if(j.success===false)continue;const cc=(j.country_code||'').toUpperCase();if(!cc)continue;ipCity=j.city||'';if(!CC.includes(cc)){CC.unshift(cc);$('cy').innerHTML=CC.map(k=>`<option value="${k}">${dn.of(k)}</option>`).join('')}$('cy').value=cc;home=cc;const la=+j.latitude,lo=+j.longitude;if(isFinite(la)&&isFinite(lo))pos=[la,lo];find();return}catch(e){}}}
+function renderFeat(arr){const f=$('feat');setKids(f,[]);f.style.display=arr.length?'':'none';if(!arr.length)return;const lab=document.createElement('span');lab.className='fl';lab.textContent='Popular:';f.appendChild(lab);arr.forEach(s=>{const b=document.createElement('button');b.className='chip';const nm=s.name.trim();b.textContent=nm.length>24?nm.slice(0,22)+'…':nm;b.title=nm;b.onclick=()=>play(s);f.appendChild(b)})}
 $('s-radio').setAttribute('aria-pressed',true);
 const firstGesture=e=>{if(e.target&&e.target.closest&&e.target.closest('button,select,input,label,a'))return;document.removeEventListener('pointerdown',firstGesture,true);document.removeEventListener('keydown',firstGesture,true);if(!cur)startLive()};
 if(!STREAM){document.addEventListener('pointerdown',firstGesture,true);document.addEventListener('keydown',firstGesture,true)}
