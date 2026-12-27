@@ -169,8 +169,8 @@ footer{background:#12302d;color:#dff0ea;padding:24px max(4vw,16px)}footer p{max-
 </style>
 <section class="tk"><div class="in">
  <div><h2>Your ticket</h2><p>Every kilometre and every cup counts. It stays saved in this browser, so you can pick up the journey tomorrow night.</p></div>
- <div class="ticket"><label for="nm">Passenger name</label><input id="nm" maxlength="24" autocomplete="off" placeholder="Write your name">
- <dl><div><dt>Travelled</dt><dd id="km">0 km</dd></div><div><dt>Chai</dt><dd id="ch">0</dd></div><div><dt>Berth</dt><dd id="bt">S7 21</dd></div></dl>
+ <div class="ticket"><div class="tkhead"><span class="tktrain">Kalysta Express</span><span class="tkno">20471 · DN</span></div><label for="nm">Passenger name</label><input id="nm" maxlength="24" autocomplete="off" placeholder="Write your name">
+ <dl><div><dt>PNR</dt><dd id="tkpnr" class="mini">—</dd></div><div><dt>Class</dt><dd class="mini">First</dd></div><div><dt>Date</dt><dd id="tkdate" class="mini">—</dd></div><div><dt>Travelled</dt><dd id="km">0 km</dd></div><div><dt>Chai</dt><dd id="ch">0</dd></div><div><dt>Berth</dt><dd id="bt">S7 21</dd></div></dl><div class="tkrank">Traveller<b id="tkrankv">Platform Rookie</b></div><div class="tkstamp">Confirmed</div><div class="tkbar"></div><div class="tkbarno">KALYSTA · EXPRESS · 20471</div>
  <p class="shareline">Loved the ride? Share it 💚</p><div class="tkbtns"><button id="copy">Copy ticket to share</button><button id="wa" class="wapill" title="Share on WhatsApp"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M16 .4C7.4.4.5 7.3.5 15.9c0 2.8.7 5.5 2.1 7.9L.3 31.6l8-2.1c2.3 1.3 4.9 1.9 7.6 1.9 8.6 0 15.5-6.9 15.5-15.5S24.6.4 16 .4zm0 28.3c-2.4 0-4.7-.6-6.7-1.8l-.5-.3-4.8 1.3 1.3-4.6-.3-.5c-1.3-2.1-2-4.5-2-7 0-7.2 5.9-13 13-13s13 5.9 13 13-5.8 12.9-13 12.9zm7.1-9.7c-.4-.2-2.3-1.1-2.6-1.3-.4-.1-.6-.2-.9.2s-1 1.3-1.2 1.5c-.2.2-.4.3-.8.1s-1.6-.6-3.1-1.9c-1.1-1-1.9-2.3-2.1-2.6-.2-.4 0-.6.2-.8.2-.2.4-.4.5-.6.2-.2.2-.4.4-.6.1-.3 0-.5 0-.7s-.9-2.1-1.2-2.9c-.3-.8-.6-.7-.9-.7h-.7c-.3 0-.7.1-1 .5-.4.4-1.3 1.3-1.3 3.1s1.3 3.6 1.5 3.9c.2.2 2.6 4 6.3 5.6.9.4 1.6.6 2.1.8.9.3 1.7.2 2.3.1.7-.1 2.3-.9 2.6-1.8.3-.9.3-1.6.2-1.8-.1-.1-.3-.2-.7-.4z"/></svg>WhatsApp</button><button id="reset" class="resetbtn">Reset journey</button></div></div>
 </div></section>
 </main>
@@ -252,6 +252,30 @@ body.stream.peace #peacecv{position:absolute;top:0;left:0;width:100%;height:100%
 .peacebg .p{position:absolute;width:5px;height:5px;border-radius:50%;background:rgba(255,232,172,.95);box-shadow:0 0 9px rgba(255,220,150,.9);animation:pbfloat linear infinite;pointer-events:none}
 @keyframes pbfloat{0%{transform:translateY(0) scale(1);opacity:0}12%{opacity:.9}100%{transform:translateY(-150px) scale(.4);opacity:0}}
 </style>
+
+<style>
+/* ===== boarding-pass ticket (sample) ===== */
+.ticket{position:relative}
+.tkhead{display:flex;justify-content:space-between;align-items:center;border-bottom:2px dashed #c9ad7e;padding-bottom:9px;margin-bottom:14px}
+.tktrain{font-family:"Baloo 2",sans-serif;font-weight:800;font-size:18px;color:#a3211a}
+.tkno{font:700 12px ui-monospace,monospace;color:#8d6d55;letter-spacing:1px}
+.ticket dl{grid-template-columns:repeat(3,minmax(0,1fr))}
+.ticket dd.mini{font:800 clamp(15px,2.2vw,18px)/1.15 ui-monospace,monospace;letter-spacing:.3px}
+.tkrank{margin:16px 0 0;font-size:13px;font-weight:700;color:#8d6d55;text-transform:uppercase;letter-spacing:.5px}
+.tkrank b{display:block;color:#a3211a;font-family:"Baloo 2",sans-serif;font-size:19px;text-transform:none;letter-spacing:0;margin-top:1px}
+.tkbar{height:36px;margin:18px 0 4px;border-radius:3px;opacity:.9;background:repeating-linear-gradient(90deg,#2a1a12 0 2px,transparent 2px 4px,#2a1a12 4px 5px,transparent 5px 9px,#2a1a12 9px 12px,transparent 12px 13px,#2a1a12 13px 16px,transparent 16px 18px)}
+.tkbarno{font:700 11px ui-monospace,monospace;color:#8d6d55;letter-spacing:3px;text-align:center}
+.tkstamp{position:absolute;top:140px;right:16px;transform:rotate(-13deg);border:3px solid #159a4b;color:#159a4b;font:800 18px "Baloo 2",sans-serif;letter-spacing:2px;padding:4px 12px;border-radius:9px;opacity:.72;pointer-events:none;text-transform:uppercase}
+.tk{padding:30px max(4vw,16px)}
+.tk .in{gap:26px;align-items:center}
+.ticket{padding:16px 20px}
+.ticket dl{margin:12px 0}
+.ticket dd{font:800 clamp(20px,3vw,27px)/1.05 "Baloo 2",sans-serif}
+.ticket dd.mini{font:800 clamp(14px,2vw,16px)/1.1 ui-monospace,monospace}
+.tkrank{margin:12px 0 0}.tkrank b{font-size:17px}
+.tkbar{height:26px;margin:12px 0 4px}
+.tkstamp{top:118px}
+</style>
 <script>{
 const $=i=>document.getElementById(i),calm=matchMedia('(prefers-reduced-motion:reduce)').matches,STREAM=/[?&]stream\b/.test(location.search)||/\/stream\/?$/.test(location.pathname);
 let S={km:0,chai:0,nm:'',vol:65,last:null,theme:0,favs:[],berth:'S'+(1+Math.random()*9|0)+' '+(1+Math.random()*72|0)};
@@ -332,21 +356,31 @@ let halt=0;
 $('chain').onclick=()=>{if(halt>0)return;halt=9;duck();if(A)hit(A.currentTime,3200,.3,1.4,M,'bandpass')};
 $('nm').oninput=()=>{S.nm=$('nm').value;save()};
 function ticketBlob(){return new Promise((res,rej)=>{try{
- const W=1240,H=660,cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');
+ const W=1240,H=720,cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');
  const rr=(x,y,w,h,r)=>{c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()};
+ const rank=km=>km<5?'Platform Rookie':km<25?'Window-Seat Wanderer':km<100?'Night-Owl Nomad':km<500?'Seasoned Passenger':'Express Veteran';
  c.fillStyle='#12302d';c.fillRect(0,0,W,H);
- rr(36,36,W-72,H-72,30);c.fillStyle='#fff8e3';c.fill();
- c.save();rr(36,36,W-72,H-72,30);c.clip();c.fillStyle='#cf2e26';c.fillRect(36,36,W-72,150);
- c.fillStyle='#ffd9d4';c.font='700 32px "Baloo 2",Mukta,sans-serif';c.fillText('कलिस्ता एक्सप्रेस',80,98);
- c.fillStyle='#fff';c.font='800 62px "Baloo 2",Mukta,sans-serif';c.fillText('KALYSTA EXPRESS',78,160);
- c.fillStyle='#ffd31c';rr(W-316,70,236,80,12);c.fill();c.fillStyle='#111';c.textAlign='center';c.font='800 32px "Baloo 2",sans-serif';c.fillText('ADMIT ONE',W-198,124);c.textAlign='left';c.restore();
- c.fillStyle='#8d6d55';c.font='600 24px Mukta,sans-serif';c.fillText('PASSENGER',80,258);
- c.fillStyle='#2a1a12';c.font='800 66px "Baloo 2",sans-serif';c.fillText((S.nm.trim()||'A mystery passenger').slice(0,22),80,326);
- c.strokeStyle='#cdb088';c.lineWidth=2;c.setLineDash([11,9]);c.beginPath();c.moveTo(80,372);c.lineTo(W-80,372);c.stroke();c.setLineDash([]);
+ rr(34,34,W-68,H-68,26);c.fillStyle='#fff8e3';c.fill();
+ const L=86,R=W-86;c.textAlign='left';
+ c.fillStyle='#a3211a';c.font='800 46px "Baloo 2",Mukta,sans-serif';c.fillText('Kalysta Express',L,118);
+ c.fillStyle='#8d6d55';c.font='700 26px ui-monospace,monospace';c.textAlign='right';c.fillText('20471 · DN',R,112);c.textAlign='left';
+ c.strokeStyle='#cdb088';c.lineWidth=2;c.setLineDash([11,9]);c.beginPath();c.moveTo(L,150);c.lineTo(R,150);c.stroke();c.setLineDash([]);
+ c.fillStyle='#8d6d55';c.font='600 22px Mukta,sans-serif';c.fillText('PASSENGER NAME',L,196);
+ c.fillStyle='#2a1a12';c.font='800 56px "Baloo 2",sans-serif';c.fillText((S.nm.trim()||'A mystery passenger').slice(0,24),L,250);
+ let pnr=window.KX_PNR||'';if(!pnr){pnr=''+(2+Math.floor(Math.random()*8))+Math.floor(1e8+Math.random()*9e8);window.KX_PNR=pnr;}
+ const pnrF=pnr.length>3?pnr.slice(0,3)+'-'+pnr.slice(3):pnr;
+ const dt=new Date(),Mn=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+ const dstr=('0'+dt.getDate()).slice(-2)+' '+Mn[dt.getMonth()]+' '+dt.getFullYear();
+ const row1=[['PNR',pnrF],['CLASS','First'],['DATE',dstr]];
+ row1.forEach((p,i)=>{const x=L+i*358;c.fillStyle='#8d6d55';c.font='600 20px Mukta,sans-serif';c.fillText(p[0],x,306);c.fillStyle='#2a1a12';c.font='800 32px ui-monospace,monospace';c.fillText(p[1],x,346)});
  const stat=[['TRAVELLED',(S.km<10?S.km.toFixed(1):Math.round(S.km))+' km'],['CHAI',String(S.chai)],['BERTH',S.berth]];
- stat.forEach((s,i)=>{const x=80+i*372;c.fillStyle='#8d6d55';c.font='600 24px Mukta,sans-serif';c.fillText(s[0],x,442);c.fillStyle='#1d4f91';c.font='800 58px "Baloo 2",sans-serif';c.fillText(s[1],x,506)});
- c.fillStyle='#cf2e26';c.font='800 48px "Baloo 2",sans-serif';c.fillText('kalysta.in',80,588);
- c.fillStyle='#2a1a12';c.font='600 27px Mukta,sans-serif';c.fillText('Come sit by the window.',360,585);
+ stat.forEach((p,i)=>{const x=L+i*358;c.fillStyle='#8d6d55';c.font='600 22px Mukta,sans-serif';c.fillText(p[0],x,422);c.fillStyle='#1d4f91';c.font='800 54px "Baloo 2",sans-serif';c.fillText(p[1],x,480)});
+ c.fillStyle='#8d6d55';c.font='600 20px Mukta,sans-serif';c.fillText('TRAVELLER',L,536);
+ c.fillStyle='#a3211a';c.font='800 34px "Baloo 2",sans-serif';c.fillText(rank(S.km),L,574);
+ let bx=L;c.fillStyle='#2a1a12';const seed=(''+pnr).split('').reduce((a,ch)=>a+ch.charCodeAt(0),7);
+ for(let i=0;bx<R-4;i++){const w=1+((seed>>(i%11))&3);if(i%2===0)c.fillRect(bx,612,w*2,44);bx+=w*2+3}
+ c.fillStyle='#8d6d55';c.font='700 18px ui-monospace,monospace';c.textAlign='center';c.fillText('KALYSTA · EXPRESS · 20471',(L+R)/2,686);c.textAlign='left';
+ c.save();c.translate(R-150,474);c.rotate(-0.22);c.strokeStyle='#159a4b';c.lineWidth=4;rr(-116,-36,232,72,13);c.stroke();c.globalAlpha=.85;c.fillStyle='#159a4b';c.font='800 36px "Baloo 2",sans-serif';c.textAlign='center';c.fillText('CONFIRMED',0,13);c.restore();
  cv.toBlob(b=>b?res(b):rej(0),'image/png');
 }catch(e){rej(e)}})}
 $('wa').onclick=()=>{const t='🚂📻 Found the coziest corner of the internet — a night train that plays real live radio from your own city, rain on the window and all. Share the ride with someone 👉 https://www.kalysta.in';window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank','noopener')};
@@ -629,5 +663,17 @@ var tag=document.createElement('p');tag.id='llcount';
 ll.parentNode.insertBefore(tag,ll);
 function upd(){var n=ll.querySelectorAll('button').length;if(n){tag.hidden=false;tag.textContent=n+' stations · scroll the list for more'}else{tag.hidden=true}}
 new MutationObserver(upd).observe(ll,{childList:true});upd();})();
+</script>
+
+<script>
+(function(){
+ function num(id){var e=document.getElementById(id);return e?(parseFloat((e.textContent||'').replace(/[^0-9.]/g,''))||0):0;}
+ function rank(km){if(km<5)return'Platform Rookie';if(km<25)return'Window-Seat Wanderer';if(km<100)return'Night-Owl Nomad';if(km<500)return'Seasoned Passenger';return'Express Veteran';}
+ function render(){var r=document.getElementById('tkrankv');if(r)r.textContent=rank(num('km'));}
+ var k=document.getElementById('km');if(k)new MutationObserver(render).observe(k,{childList:true,characterData:true,subtree:true});
+ render();
+ var v=''+(2+Math.floor(Math.random()*8))+Math.floor(1e8+Math.random()*9e8);window.KX_PNR=v;var p=document.getElementById('tkpnr');if(p)p.textContent=v.slice(0,3)+'-'+v.slice(3);
+ var d=document.getElementById('tkdate');if(d){var dt=new Date(),M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];d.textContent=('0'+dt.getDate()).slice(-2)+' '+M[dt.getMonth()]+' '+dt.getFullYear();}
+})();
 </script>
 </body></html>
