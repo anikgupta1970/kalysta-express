@@ -367,7 +367,7 @@ function sched(){
 }
 $('go').onclick=()=>{boot();if(!cur)startLive()};
 $('vol').oninput=()=>{if(A)M.gain.setTargetAtTime(vol(),A.currentTime,.05)};
-$('tune').onclick=()=>{ri=(ri+1)%R.length;$('st').textContent=R[ri].n;$('sd').textContent=R[ri].d;step=0;deg=3;on.radio=true;boot();hit(A.currentTime,2500,.3,.35,M,'bandpass');upd()};
+$('tune').onclick=()=>{boot();if(list&&list.length){const i=cur?list.indexOf(cur):-1;const next=list.slice(i+1).find(s=>s.url_resolved)||list.find(s=>s.url_resolved);if(next){play(next);return}}ri=(ri+1)%R.length;$('st').textContent=R[ri].n;$('sd').textContent=R[ri].d;step=0;deg=3;on.radio=true;hit(A.currentTime,2500,.3,.35,M,'bandpass');upd()};
 $('horn').onclick=()=>{A?horn():boot()};
 $('chai').onclick=()=>{S.chai++;show();save();$('cc').textContent='Chai: '+S.chai};
 if(S.chai)$('cc').textContent='Chai: '+S.chai;
@@ -455,7 +455,6 @@ const lost=()=>{if(!cur)return;const dead=cur,n=dead.name.trim(),i=list.indexOf(
  skipN=0;msg(n+' is not answering. Pick another station.')};
 const tuneName=()=>{$('st').textContent=R[ri].n;$('sd').textContent=R[ri].d};
 au.onerror=lost;$('vol').addEventListener('input',()=>{au.volume=$('vol').value/100;S.vol=+$('vol').value;save()});
-$('tune').addEventListener('click',()=>{if(cur){quiet();relist();msg('Back to the built-in tunes.')}});
 const startLive=()=>{const x=lastStation||list.find(s=>s.url_resolved);if(x)play(x);else msg('Stations are still loading — pick a country or wait a moment.')};
 const filtered=()=>{const el=$('lq'),q=el?el.value.toLowerCase().trim():'';return q?list.filter(s=>(s.name||'').toLowerCase().includes(q)||(s.state||'').toLowerCase().includes(q)):list};
 const relist=()=>{rows(0,filtered());renderFavs();updFavCur()};renderFavs();updFavCur();
