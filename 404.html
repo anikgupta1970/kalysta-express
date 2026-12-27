@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Off the rails — Kalysta Express</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#cf2e26">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='88'>🚂</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Mukta:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:linear-gradient(#9fcdbd,#84b8a7);color:#12302d;font:17px/1.5 Mukta,system-ui,sans-serif;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center}
+.card{max-width:520px}
+.board{display:inline-block;background:#ffd31c;color:#111;border:4px solid #111;border-radius:8px;padding:10px 22px 8px;box-shadow:0 6px 0 #5f9484;margin-bottom:28px}
+.board p{margin:0;font-weight:700;font-size:16px;line-height:1.2}
+.board h1{margin:0;font-family:"Baloo 2",sans-serif;font-weight:800;font-size:clamp(26px,6vw,40px);line-height:1}
+.big{font-family:"Baloo 2",sans-serif;font-weight:800;font-size:clamp(26px,6vw,40px);margin:0 0 10px}
+.sub{font-size:clamp(15px,2.5vw,18px);max-width:34ch;margin:0 auto 26px;color:#1a4a42}
+.sub b{font-family:ui-monospace,monospace;color:#a3211a;font-weight:700}
+.go{display:inline-flex;align-items:center;gap:8px;background:#cf2e26;color:#fff;font-family:"Baloo 2",sans-serif;font-weight:800;font-size:18px;text-decoration:none;padding:13px 26px;border-radius:10px;box-shadow:0 5px 0 #7d1611}
+.go:active{box-shadow:0 1px 0 #7d1611;transform:translateY(4px)}
+.hint{margin-top:16px;font-size:13px;opacity:.7}
+</style></head>
+<body>
+<div class="card">
+  <div class="board"><p lang="hi">कलिस्ता एक्सप्रेस</p><h1>Kalysta Express</h1></div>
+  <p class="big">🚂 This train doesn’t stop here</p>
+  <p class="sub">The platform <b id="pth">you were looking for</b> isn’t on our line. Let’s get you back to the window seat.</p>
+  <a class="go" href="/">← Back to the platform</a>
+  <p class="hint">Taking you back automatically…</p>
+</div>
+<script>
+try{var p=location.pathname;if(p&&p!=='/')document.getElementById('pth').textContent=p;}catch(e){}
+setTimeout(function(){try{location.replace('/')}catch(e){location.href='/'}},6000);
+</script>
+</body></html>
