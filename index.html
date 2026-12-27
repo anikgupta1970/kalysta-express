@@ -681,5 +681,21 @@ new MutationObserver(upd).observe(ll,{childList:true});upd();})();
  var d=document.getElementById('tkdate');if(d){var dt=new Date(),M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];d.textContent=('0'+dt.getDate()).slice(-2)+' '+M[dt.getMonth()]+' '+dt.getFullYear();}
 })();
 </script>
+<style>
+.installbtn{position:fixed;right:14px;bottom:14px;z-index:300;display:none;align-items:center;gap:8px;background:var(--board);color:#111;border:2px solid #111;border-radius:999px;padding:10px 16px;font-weight:800;font-size:15px;box-shadow:0 4px 14px rgba(0,0,0,.4);cursor:pointer;min-height:0}
+.installbtn:hover{background:#ffde4d}
+.installbtn.show{display:inline-flex}
+body.stream .installbtn{display:none!important}
+</style>
+<button class="installbtn" id="installbtn" type="button">⬇ Install app</button>
+<script>
+(function(){var btn=document.getElementById('installbtn');if(!btn)return;var deferred=null;
+try{var isStream=/[?&]stream\b/.test(location.search)||/\/stream\/?$/.test(location.pathname);var sa=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone;if(isStream||sa)return;}catch(e){}
+addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;btn.classList.add('show');});
+addEventListener('appinstalled',function(){btn.classList.remove('show');deferred=null;});
+btn.addEventListener('click',function(){if(deferred){deferred.prompt();if(deferred.userChoice)deferred.userChoice.then(function(){deferred=null;btn.classList.remove('show');});}else{alert('To install: tap your browser’s Share button, then “Add to Home Screen”.');}});
+try{var ios=/iphone|ipad|ipod/i.test(navigator.userAgent||'');if(ios)btn.classList.add('show');}catch(e){}
+})();
+</script>
 <script>if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}</script>
 </body></html>
