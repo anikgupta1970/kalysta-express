@@ -367,7 +367,7 @@ function sched(){
 }
 $('go').onclick=()=>{boot();if(!cur)startLive()};
 $('vol').oninput=()=>{if(A)M.gain.setTargetAtTime(vol(),A.currentTime,.05)};
-$('tune').onclick=()=>{boot();if(list&&list.length){const i=cur?list.indexOf(cur):-1;const next=list.slice(i+1).find(s=>s.url_resolved)||list.find(s=>s.url_resolved);if(next){play(next);return}}ri=(ri+1)%R.length;$('st').textContent=R[ri].n;$('sd').textContent=R[ri].d;step=0;deg=3;on.radio=true;hit(A.currentTime,2500,.3,.35,M,'bandpass');upd()};
+$('tune').onclick=()=>{boot();if(list&&list.length){const i=cur?list.indexOf(cur):-1;const next=list.slice(i+1).find(s=>s.url_resolved)||list.find(s=>s.url_resolved);if(next){play(next,true);return}}ri=(ri+1)%R.length;$('st').textContent=R[ri].n;$('sd').textContent=R[ri].d;step=0;deg=3;on.radio=true;hit(A.currentTime,2500,.3,.35,M,'bandpass');upd()};
 $('horn').onclick=()=>{A?horn():boot()};
 $('chai').onclick=()=>{S.chai++;show();save();$('cc').textContent='Chai: '+S.chai};
 if(S.chai)$('cc').textContent='Chai: '+S.chai;
@@ -419,7 +419,7 @@ const dn=new Intl.DisplayNames(['en'],{type:'region'}),tz=Intl.DateTimeFormat().
 const TZ={'Asia/Kolkata':'IN','Asia/Calcutta':'IN','Asia/Dubai':'AE','Asia/Singapore':'SG','Asia/Kathmandu':'NP','Asia/Katmandu':'NP','Asia/Dhaka':'BD','Asia/Karachi':'PK','Asia/Colombo':'LK','Europe/London':'GB','Europe/Berlin':'DE','Europe/Paris':'FR','Asia/Kuala_Lumpur':'MY','Africa/Johannesburg':'ZA','Pacific/Auckland':'NZ'};
 const lr=(navigator.language||'').match(/-([A-Z]{2})\b/);let home=TZ[tz]||(lr&&lr[1])||'IN',ipCity='';if(!CC.includes(home))CC.unshift(home);
 $('cy').innerHTML=CC.map(k=>`<option value="${k}">${dn.of(k)}</option>`).join('');$('cy').value=home;
-let list=[],pos=null,cur=null,req=0,lastStation=null,duckT=0,armed=false,skipN=0;const au=new Audio();au.preload='none';
+let list=[],pos=null,cur=null,req=0,lastStation=null,duckT=0,armed=false,skipN=0,allowSkip=false;const au=new Audio();au.preload='none';
 function armAutostart(){if(STREAM||armed||cur||!lastStation)return;armed=true;const x=lastStation;au.src=x.url_resolved;au.volume=$('vol').value/100;
  au.play().then(()=>{if(cur)return;cur=x;on.radio=false;$('s-radio').setAttribute('aria-pressed',true);$('st').textContent=x.name.trim();$('sd').textContent='Live now';setMedia(x);skipN=0;S.last={name:x.name,url_resolved:x.url_resolved,stationuuid:x.stationuuid};save();relist();msg('Playing '+x.name.trim()+'. Tap it again to stop.');if(x.stationuuid)fetch(`${API[0]}/json/url/${x.stationuuid}`).catch(()=>{})})
  .catch(()=>{au.removeAttribute('src')})}
@@ -447,15 +447,15 @@ async function find(){const my=++req,k=$('cy').value;msg('Finding stations…');
  msg('Live stations cannot be reached from here. These four are samples to show the layout. The built-in tunes above still play.')}
 function setMedia(x){if(!('mediaSession'in navigator))return;try{navigator.mediaSession.metadata=new MediaMetadata({title:x.name.trim(),artist:'Kalysta Express · live radio',album:x.state||x.country||'Live FM',artwork:[{src:'https://www.kalysta.in/artwork.png',sizes:'512x512',type:'image/png'}]});navigator.mediaSession.playbackState='playing';navigator.mediaSession.setActionHandler('play',function(){au.play().catch(function(){})});navigator.mediaSession.setActionHandler('pause',function(){au.pause()});navigator.mediaSession.setActionHandler('stop',function(){quiet();relist()})}catch(e){}}
 const quiet=()=>{cur=null;au.pause();au.removeAttribute('src');$('s-radio').setAttribute('aria-pressed',false);if('mediaSession'in navigator)navigator.mediaSession.playbackState='none';syncWake()};
-function play(x){boot();if(cur===x){quiet();relist();msg('Live radio off.');return}
+function play(x,auto){boot();if(cur===x){quiet();relist();msg('Live radio off.');return}allowSkip=!!auto;
  cur=x;lastStation=x;on.radio=false;upd();$('s-radio').setAttribute('aria-pressed',true);$('st').textContent=x.name.trim();$('sd').textContent='Connecting…';relist();au.src=x.url_resolved;au.volume=$('vol').value/100;
  au.play().then(()=>{if(cur!==x)return;$('sd').textContent='Live now';setMedia(x);skipN=0;S.last={name:x.name,url_resolved:x.url_resolved,stationuuid:x.stationuuid};save();msg('Playing '+x.name.trim()+'. Tap it again to stop.');if(x.stationuuid)fetch(`${API[0]}/json/url/${x.stationuuid}`).catch(()=>{})}).catch(e=>{if(cur===x)lost()})}
 const lost=()=>{if(!cur)return;const dead=cur,n=dead.name.trim(),i=list.indexOf(dead);quiet();relist();
- if(skipN<4){const next=list.slice(i+1).find(s=>s.url_resolved&&s!==dead)||list.find(s=>s.url_resolved&&s!==dead);if(next){skipN++;msg(n+' is down — trying '+next.name.trim()+'…');play(next);return}}
- skipN=0;msg(n+' is not answering. Pick another station.')};
+ if(allowSkip&&skipN<4){const next=list.slice(i+1).find(s=>s.url_resolved&&s!==dead)||list.find(s=>s.url_resolved&&s!==dead);if(next){skipN++;msg(n+' is down — trying '+next.name.trim()+'…');play(next,true);return}}
+ skipN=0;msg(allowSkip?'Couldn’t reach a working station right now — try another.':n+' isn’t responding right now — try another station.')};
 const tuneName=()=>{$('st').textContent=R[ri].n;$('sd').textContent=R[ri].d};
 au.onerror=lost;$('vol').addEventListener('input',()=>{au.volume=$('vol').value/100;S.vol=+$('vol').value;save()});
-const startLive=()=>{const x=lastStation||list.find(s=>s.url_resolved);if(x)play(x);else msg('Stations are still loading — pick a country or wait a moment.')};
+const startLive=()=>{const x=lastStation||list.find(s=>s.url_resolved);if(x)play(x,true);else msg('Stations are still loading — pick a country or wait a moment.')};
 const filtered=()=>{const el=$('lq'),q=el?el.value.toLowerCase().trim():'';return q?list.filter(s=>(s.name||'').toLowerCase().includes(q)||(s.state||'').toLowerCase().includes(q)):list};
 const relist=()=>{rows(0,filtered());renderFavs();updFavCur()};renderFavs();updFavCur();
 if($('lq'))$('lq').oninput=relist;
