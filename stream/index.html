@@ -6,6 +6,11 @@
 <script>(function(){if(/[?&]stream\b/.test(location.search)||/\/stream\/?$/.test(location.pathname))return;var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=G-3PF4X4HMK0';document.head.appendChild(s);window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}window.gtag=gtag;gtag('js',new Date());gtag('config','G-3PF4X4HMK0')})();</script>
 <meta name="theme-color" content="#cf2e26">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='88'>🚂</text></svg>">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Kalysta">
 <meta name="description" content="Board a make-believe night train and stream live FM radio from wherever you are. Rain, a ceiling fan, distant thunder, and a window full of passing stations.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Kalysta Express">
@@ -676,4 +681,5 @@ new MutationObserver(upd).observe(ll,{childList:true});upd();})();
  var d=document.getElementById('tkdate');if(d){var dt=new Date(),M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];d.textContent=('0'+dt.getDate()).slice(-2)+' '+M[dt.getMonth()]+' '+dt.getFullYear();}
 })();
 </script>
+<script>if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}</script>
 </body></html>
