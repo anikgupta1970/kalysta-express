@@ -213,6 +213,17 @@ footer{background:#12302d;color:#dff0ea;padding:24px max(4vw,16px)}footer p{max-
  .sign{margin-top:20px}
 }
 </style>
+<section class="pcsec"><div class="in">
+ <h2>📮 Postcards from the window</h2>
+ <p class="pcsub">Leave a line for the next traveller.</p>
+ <div class="pcform">
+  <input id="pcmsg" maxlength="120" placeholder="A thought from your window seat…" autocomplete="off">
+  <input id="pcnm" maxlength="24" placeholder="Name (optional)" autocomplete="off">
+  <button id="pcsend" type="button">Pin it ✉️</button>
+ </div>
+ <div id="pcwall" class="pcwall"></div>
+ <button id="pcmore" class="pcmore" type="button" hidden>View more ↓</button>
+</div></section>
 <section class="fun"><div class="in">
  <h2>The small print, the fun print</h2>
  <p class="by">A little window seat on the internet.</p>
@@ -297,6 +308,31 @@ body.stream.peace #peacecv{position:absolute;top:0;left:0;width:100%;height:100%
  .tkstamp{top:14px;right:112px;font-size:14px;padding:3px 9px}
  .next b{white-space:nowrap}
 }
+</style>
+
+<style>
+.pcsec{background:linear-gradient(160deg,#143a63,#0d2746)}
+.pcsec .in{max-width:1240px;margin:auto;padding:52px max(4vw,16px)}
+.pcsec h2{font-size:clamp(26px,5vw,42px);color:#fff;margin:0 0 4px}
+.pcsub{color:#ffd31c;font-weight:700;margin:0 0 24px}
+.pcform{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 30px;max-width:760px}
+.pcform input{flex:1 1 260px;min-width:0;font:inherit;padding:12px 15px;border:0;border-radius:10px;background:#fff;color:#12302d}
+.pcform #pcnm{flex:0 1 170px}
+.pcform button{background:var(--board);color:#111;font-weight:800;padding:0 22px;border-radius:10px;min-height:48px;border:0;cursor:pointer}
+.pcform button:hover{background:#ffde4d}
+.pcwall{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:18px;transition:opacity .25s}
+.pc{background:#fff8e3;color:#2a1a12;border-radius:8px;padding:18px 15px 11px;box-shadow:0 8px 22px rgba(0,0,0,.33);transform:rotate(var(--r,-1deg));position:relative;display:flex;flex-direction:column}
+.pc::before{content:"";position:absolute;top:-8px;left:50%;margin-left:-8px;width:16px;height:16px;border-radius:50%;background:#cf2e26;box-shadow:0 2px 4px rgba(0,0,0,.4),inset 0 -2px 3px rgba(0,0,0,.3)}
+.pc p{margin:0 0 12px;font-size:17px;line-height:1.45;font-family:"Baloo 2",sans-serif;font-weight:600;flex:1}
+.pcfoot{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pc .by{font-size:13px;color:#8d6d55;font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pclike{background:none;border:0;cursor:pointer;color:#b0796a;font-weight:800;font-size:16px;min-height:0;padding:3px 7px;border-radius:999px;display:inline-flex;align-items:center;gap:4px;flex:0 0 auto}
+.pclike:hover{background:#0000000f}
+.pclike.on{color:#cf2e26}
+.pcmore{display:block;margin:22px auto 0;background:#ffffff1f;border:1px solid #ffffff3a;color:#fff;font-weight:800;font-size:15px;padding:11px 24px;border-radius:999px;cursor:pointer;min-height:0}
+.pcmore:hover{background:var(--board);color:#111;border-color:transparent}
+.pcmore[hidden]{display:none}
+@media(max-width:760px){.pcsec .in{padding:34px max(4vw,16px)}.pcform #pcnm{flex:1 1 100%}.pcform button{flex:1 1 100%}.pcwall{gap:14px}}
 </style>
 <script>{
 const $=i=>document.getElementById(i),calm=matchMedia('(prefers-reduced-motion:reduce)').matches,STREAM=/[?&]stream\b/.test(location.search)||/\/stream\/?$/.test(location.pathname);
@@ -476,7 +512,7 @@ $('s-radio').onclick=()=>{boot();if(cur){quiet();relist();msg('Live radio off.')
 $('cy').onchange=()=>{pos=null;find()};
 $('near').onclick=()=>{if(!navigator.geolocation)return msg('This browser cannot share a location. Pick a country instead.');msg('Asking for your location…');navigator.geolocation.getCurrentPosition(p=>{pos=[p.coords.latitude,p.coords.longitude];$('cy').value=home;find()},()=>msg('Location was not shared. Showing stations by country instead.'),{timeout:10000,maximumAge:6e5})};
 /* guess the visitor's country and rough position from their IP, so nearest stations load with no prompt */
-async function ipLocate(){for(const u of['https://ipwho.is/','https://ipapi.co/json/']){try{const r=await fetch(u,{signal:toSig(6000)});const j=await r.json();if(j.success===false)continue;const cc=(j.country_code||'').toUpperCase();if(!cc)continue;ipCity=j.city||'';if(!CC.includes(cc)){CC.unshift(cc);$('cy').innerHTML=CC.map(k=>`<option value="${k}">${dn.of(k)}</option>`).join('')}$('cy').value=cc;home=cc;const la=+j.latitude,lo=+j.longitude;if(isFinite(la)&&isFinite(lo))pos=[la,lo];find();return}catch(e){}}}
+async function ipLocate(){for(const u of['https://ipwho.is/','https://ipapi.co/json/']){try{const r=await fetch(u,{signal:toSig(6000)});const j=await r.json();if(j.success===false)continue;const cc=(j.country_code||'').toUpperCase();if(!cc)continue;ipCity=j.city||'';window.kxCity=ipCity;if(!CC.includes(cc)){CC.unshift(cc);$('cy').innerHTML=CC.map(k=>`<option value="${k}">${dn.of(k)}</option>`).join('')}$('cy').value=cc;home=cc;const la=+j.latitude,lo=+j.longitude;if(isFinite(la)&&isFinite(lo))pos=[la,lo];find();return}catch(e){}}}
 function renderFeat(arr){const f=$('feat');setKids(f,[]);f.style.display=arr.length?'':'none';if(!arr.length)return;const lab=document.createElement('span');lab.className='fl';lab.textContent='Popular:';f.appendChild(lab);arr.forEach(s=>{const b=document.createElement('button');b.className='chip';const nm=s.name.trim();b.textContent=nm.length>24?nm.slice(0,22)+'…':nm;b.title=nm;b.onclick=()=>play(s);f.appendChild(b)})}
 $('s-radio').setAttribute('aria-pressed',true);
 const firstGesture=e=>{if(e.target&&e.target.closest&&e.target.closest('button,select,input,label,a'))return;document.removeEventListener('pointerdown',firstGesture,true);document.removeEventListener('keydown',firstGesture,true);if(!cur)startLive()};
@@ -627,6 +663,28 @@ window.kxPlayed=function(secs){try{sb.rpc('add_seconds',{secs:Math.min(Math.max(
 showTotal();setInterval(showTotal,30000);
 var isStream=/[?&]stream\b/.test(location.search)||/\/stream\/?$/.test(location.pathname);
 if(!isStream){try{if(!localStorage.getItem('kx_v')){sb.rpc('add_visit').then(function(res){if(res&&res.error)return;try{localStorage.setItem('kx_v','1')}catch(e){}showTotal()})}}catch(e){}}
+
+try{(function(){
+ var wall=document.getElementById('pcwall'),mi=document.getElementById('pcmsg'),ni=document.getElementById('pcnm'),bt=document.getElementById('pcsend'),more=document.getElementById('pcmore');
+ if(!wall||!sb)return; var INIT=3,allRows=[],expanded=false,off=0,rot=0,liked={};
+ try{liked=JSON.parse(localStorage.getItem('kx_liked')||'{}')||{}}catch(e){liked={}}
+ function esc(x){return (''+(x||'')).replace(/[<>&"]/g,function(c){return c==='<'?'&lt;':c==='>'?'&gt;':c==='&'?'&amp;':'&quot;'})}
+ function ago(t){var s=(Date.now()-new Date(t).getTime())/1000;if(s<60)return'just now';if(s<3600)return Math.floor(s/60)+'m ago';if(s<86400)return Math.floor(s/3600)+'h ago';return Math.floor(s/86400)+'d ago'}
+ function cardHTML(p,i){var on=liked[p.id]?' on':'';var h=liked[p.id]?'\u2665':'\u2661';return '<p>\u201c'+esc(p.msg)+'\u201d</p><div class="pcfoot"><span class="by">\u2014 '+(esc(p.nm)||'a traveller')+(p.city?(' \u00b7 '+esc(p.city)):'')+' \u00b7 '+ago(p.created_at)+'</span><button class="pclike'+on+'" data-id="'+p.id+'" aria-label="like">'+h+' <b>'+(p.likes||0)+'</b></button></div>'}
+ function paint(fade){var rows;if(expanded){rows=allRows}else{rows=[];var n=Math.min(INIT,allRows.length);for(var i=0;i<n;i++)rows.push(allRows[(off+i)%allRows.length])}
+  function draw(){wall.innerHTML='';rows.forEach(function(p,i){var d=document.createElement('div');d.className='pc';d.style.setProperty('--r',(((i*7)%3)-1)*1.6+'deg');d.innerHTML=cardHTML(p,i);wall.appendChild(d)});wall.style.opacity=1;if(allRows.length>INIT){more.hidden=false;more.textContent=expanded?'Show less \u2191':('View '+(allRows.length-INIT)+' more \u2193')}else more.hidden=true}
+  if(fade){wall.style.opacity=0;setTimeout(draw,240)}else draw()}
+ function startRot(){stopRot();if(expanded||allRows.length<=INIT)return;rot=setInterval(function(){off=(off+1)%allRows.length;paint(true)},5500)}
+ function stopRot(){if(rot){clearInterval(rot);rot=0}}
+ function render(rows){allRows=rows||[];off=0;paint();startRot()}
+ window.__pcRender=render;
+ more.onclick=function(){expanded=!expanded;if(expanded){stopRot();paint()}else{paint();startRot()}};
+ wall.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.pclike');if(!b)return;var id=+b.getAttribute('data-id');if(liked[id])return;liked[id]=1;try{localStorage.setItem('kx_liked',JSON.stringify(liked))}catch(e){}b.classList.add('on');b.firstChild.textContent='\u2665 ';var c=b.querySelector('b');c.textContent=(+c.textContent+1);var r=allRows.filter(function(x){return x.id==id})[0];if(r)r.likes=+c.textContent;sb.rpc('like_postcard',{p_id:id}).then(function(res){if(res&&typeof res.data==='number'){c.textContent=res.data;if(r)r.likes=res.data}}).catch(function(){})});
+ function load(){sb.from('postcards').select('*').order('created_at',{ascending:false}).limit(30).then(function(r){if(r&&r.data)render(r.data)})}
+ load();setInterval(load,60000);
+ bt.onclick=function(){var m=(mi.value||'').trim();if(!m)return;var last=0;try{last=+localStorage.getItem('kx_pc')||0}catch(e){}if(Date.now()-last<120000){bt.textContent='One a minute 🙂';setTimeout(function(){bt.textContent='Pin it ✉️'},1800);return}bt.disabled=true;
+  sb.rpc('add_postcard',{p_msg:m,p_nm:(ni.value||'').trim()||null,p_city:(window.kxCity||'').trim()||null}).then(function(){try{localStorage.setItem('kx_pc',''+Date.now())}catch(e){}mi.value='';bt.disabled=false;bt.textContent='Pinned! ✉️';setTimeout(function(){bt.textContent='Pin it ✉️'},1600);setTimeout(load,400)}).catch(function(){bt.disabled=false;bt.textContent='Try again';setTimeout(function(){bt.textContent='Pin it ✉️'},1600)})};
+})()}catch(e){}
 }catch(e){}})();</script>
 <style>
 .tourtrig{position:fixed;left:14px;bottom:14px;z-index:300;background:var(--board);color:#111;border:2px solid #111;border-radius:999px;padding:10px 17px;font-weight:800;font-size:15px;box-shadow:0 4px 14px rgba(0,0,0,.4);cursor:pointer;min-height:0}
