@@ -150,7 +150,7 @@ body.stream .soverlay{padding:14px 16px}body.stream .soverlay b{font-size:17px}b
  <div id="favwrap" hidden><p class="favhead" id="favhead">★ Your stations</p><div id="favs"></div></div>
  <div class="feat" id="feat"></div>
  <p id="ls" role="status">Press Radio on the panel, or tap a station below.</p>
- <input id="lq" class="lq" type="search" placeholder="Search stations by name…" autocomplete="off">
+ <input id="lq" class="lq" type="search" placeholder="Search 50,000+ stations by name…" autocomplete="off">
  <div id="ll"></div></section></div>
 </div></section>
 
@@ -444,7 +444,7 @@ $('favcur').onclick=()=>{if(cur)toggleFav(cur)};
 async function find(){const my=++req,k=$('cy').value;msg('Finding stations…');
  for(const a of API){try{const r=await fetch(`${a}/json/stations/search?countrycode=${k}&hidebroken=true&is_https=true&order=clickcount&reverse=true&limit=${pos?500:80}`,{signal:toSig(8000)});if(!r.ok)throw 0;const j=await r.json();if(my!==req)return;
   const seen=new Set(),isFM=x=>/\b(8[89]|9\d|10[0-8])\.\d\b/.test(x.name)?1:0;list=j.filter(x=>x.name&&!x.hls&&/^https:/.test(x.url_resolved)&&!seen.has(x.url_resolved)&&seen.add(x.url_resolved));renderFeat(list.slice(0,10));list.sort((p,q)=>(isFM(q)-isFM(p))||(pos?far(p)-far(q):0));
-  relist();if(!cur&&!lastStation&&list.length){const top=list.find(s=>s.url_resolved);if(top){lastStation=top;$('st').textContent=top.name.trim();$('sd').textContent='Ready — tap Radio to play';armAutostart()}}msg(list.length?(pos?(ipCity?`Stations near ${ipCity}, ${dn.of(k)}`:`Nearest stations in ${dn.of(k)}`):`Popular stations in ${dn.of(k)}`)+'. Tap one to listen.':`No playable stations found for ${dn.of(k)}. Try another country.`);return}catch(e){if(my!==req)return}}
+  relist();if(!cur&&!lastStation&&list.length){const top=list.find(s=>s.url_resolved);if(top){lastStation=top;$('st').textContent=top.name.trim();$('sd').textContent='Ready — tap Radio to play';armAutostart()}}msg(defaultListMsg=list.length?(pos?(ipCity?`Stations near ${ipCity}, ${dn.of(k)}`:`Nearest stations in ${dn.of(k)}`):`Popular stations in ${dn.of(k)}`)+'. Tap one to listen.':`No playable stations found for ${dn.of(k)}. Try another country.`);return}catch(e){if(my!==req)return}}
  list=[['Sample City FM 91.9','Mumbai'],['Sample Old Hits 104.8','Delhi'],['Sample Tamil Radio 98.3','Chennai'],['Sample News Radio','Bengaluru']].map(([name,state])=>({name,state}));renderFeat([]);rows(1);
  msg('Live stations cannot be reached from here. These four are samples to show the layout. The built-in tunes above still play.')}
 function setMedia(x){if(!('mediaSession'in navigator))return;try{navigator.mediaSession.metadata=new MediaMetadata({title:x.name.trim(),artist:'Kalysta Express · live radio',album:x.state||x.country||'Live FM',artwork:[{src:'https://www.kalysta.in/artwork.png',sizes:'512x512',type:'image/png'}]});navigator.mediaSession.playbackState='playing';navigator.mediaSession.setActionHandler('play',function(){au.play().catch(function(){})});navigator.mediaSession.setActionHandler('pause',function(){au.pause()});navigator.mediaSession.setActionHandler('stop',function(){quiet();relist()})}catch(e){}}
@@ -458,9 +458,20 @@ const lost=()=>{if(!cur)return;const dead=cur,n=dead.name.trim(),i=list.indexOf(
 const tuneName=()=>{$('st').textContent=R[ri].n;$('sd').textContent=R[ri].d};
 au.onerror=lost;$('vol').addEventListener('input',()=>{au.volume=$('vol').value/100;S.vol=+$('vol').value;save()});
 const startLive=()=>{const x=lastStation||list.find(s=>s.url_resolved);if(x)play(x,true);else msg('Stations are still loading — pick a country or wait a moment.')};
-const filtered=()=>{const el=$('lq'),q=el?el.value.toLowerCase().trim():'';return q?list.filter(s=>(s.name||'').toLowerCase().includes(q)||(s.state||'').toLowerCase().includes(q)):list};
-const relist=()=>{rows(0,filtered());renderFavs();updFavCur()};renderFavs();updFavCur();
-if($('lq'))$('lq').oninput=relist;
+var defaultListMsg='',searchActive=false,searchResults=[],searchReq=0,searchTimer=0;
+const curList=()=>searchActive?searchResults:list;
+const relist=()=>{rows(0,curList());renderFavs();updFavCur()};renderFavs();updFavCur();
+function runSearch(q){var my=++searchReq;msg('🔎 Searching stations for “'+q+'”…');
+ function done(){if(my!==searchReq)return;relist();msg(searchResults.length?('Found '+searchResults.length+' station'+(searchResults.length===1?'':'s')+' for “'+q+'”. Tap one to listen.'):('No playable stations found for “'+q+'”. Some stations aren’t available to stream online.'))}
+ (function tryHost(i){
+  if(i>=API.length){if(my!==searchReq)return;var ql=q.toLowerCase();searchResults=list.filter(function(s){return((s.name||'')+' '+(s.state||'')).toLowerCase().indexOf(ql)>=0});done();return}
+  fetch(API[i]+'/json/stations/search?hidebroken=true&order=clickcount&reverse=true&limit=80&name='+encodeURIComponent(q),{signal:toSig(4500)})
+   .then(function(r){return r.json()})
+   .then(function(arr){if(my!==searchReq)return;var out=[],seen={};(arr||[]).forEach(function(x){var u=x.url_resolved;if(!x.name||!u||!/^https:/.test(u)||x.hls||seen[u])return;seen[u]=1;out.push(x)});searchResults=out;done()})
+   .catch(function(){if(my!==searchReq)return;tryHost(i+1)});
+ })(0);
+}
+if($('lq'))$('lq').oninput=function(){clearTimeout(searchTimer);var q=($('lq').value||'').trim();if(!q){++searchReq;searchActive=false;relist();msg(defaultListMsg||'Tap a station below to listen.');return}searchActive=true;searchTimer=setTimeout(function(){runSearch(q)},350)};
 $('s-radio').onclick=()=>{boot();if(cur){quiet();relist();msg('Live radio off.')}else startLive()};
 $('cy').onchange=()=>{pos=null;find()};
 $('near').onclick=()=>{if(!navigator.geolocation)return msg('This browser cannot share a location. Pick a country instead.');msg('Asking for your location…');navigator.geolocation.getCurrentPosition(p=>{pos=[p.coords.latitude,p.coords.longitude];$('cy').value=home;find()},()=>msg('Location was not shared. Showing stations by country instead.'),{timeout:10000,maximumAge:6e5})};
@@ -639,7 +650,7 @@ var STEPS=[
 {s:'#view',t:'Chase the light 🌅',d:'Night, sunset, dawn, storm — swipe through the moods with one tap.'},
 {s:'.dial',t:'Now playing 📻',d:'Your station lives here. Tap the ★ to keep the ones you love.'},
 {s:'.lh',t:'Radio from your city 📍',d:'We tune into stations near you automatically — or roam the whole world.'},
-{s:'#lq',t:'Find your frequency 🔎',d:'Quick-search the stations loaded for your region by name — and pin your top 5 favourites.'},
+{s:'#lq',t:'Find your frequency 🔎',d:'Search 50,000+ stations worldwide by name — try “sports”, “jazz”, “Mirchi” — and pin your top 5 favourites.'},
 {s:'.ticket',t:'Your travel ticket 🎫',d:'Every km and every chai, saved. Copy it, share it, flex it.'}
 ];
 var i=0,hole,block,box,on=false;
