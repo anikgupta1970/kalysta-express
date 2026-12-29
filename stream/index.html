@@ -673,8 +673,8 @@ try{(function(){
  function ago(t){var s=(Date.now()-new Date(t).getTime())/1000;if(s<60)return'just now';if(s<3600)return Math.floor(s/60)+'m ago';if(s<86400)return Math.floor(s/3600)+'h ago';return Math.floor(s/86400)+'d ago'}
  function cardHTML(p,i){var on=liked[p.id]?' on':'';var h=liked[p.id]?'\u2665':'\u2661';return '<p>\u201c'+esc(p.msg)+'\u201d</p><div class="pcfoot"><span class="by">\u2014 '+(esc(p.nm)||'a traveller')+(p.city?(' \u00b7 '+esc(p.city)):'')+' \u00b7 '+ago(p.created_at)+'</span><button class="pclike'+on+'" data-id="'+p.id+'" aria-label="like">'+h+' <b>'+(p.likes||0)+'</b></button></div>'+(modOn?'<button class="pcdel" data-id="'+p.id+'" title="Delete">\u2715</button>':'')}
  function paint(fade){var rows;if(expanded){rows=allRows}else{rows=[];var n=Math.min(INIT,allRows.length);for(var i=0;i<n;i++)rows.push(allRows[(off+i)%allRows.length])}
-  function draw(){wall.innerHTML='';rows.forEach(function(p,i){var d=document.createElement('div');d.className='pc';d.style.setProperty('--r',(((i*7)%3)-1)*1.6+'deg');d.innerHTML=cardHTML(p,i);wall.appendChild(d)});wall.style.opacity=1;if(allRows.length>INIT){more.hidden=false;more.textContent=expanded?'Show less \u2191':('View '+(allRows.length-INIT)+' more \u2193')}else more.hidden=true}
-  if(fade){wall.style.opacity=.35;setTimeout(draw,340)}else draw()}
+  function draw(){wall.innerHTML='';rows.forEach(function(p,i){var d=document.createElement('div');d.className='pc';d.style.setProperty('--r',(((i*7)%3)-1)*1.6+'deg');d.innerHTML=cardHTML(p,i);wall.appendChild(d)});void wall.offsetWidth;wall.style.opacity=1;if(allRows.length>INIT){more.hidden=false;more.textContent=expanded?'Show less \u2191':('View '+(allRows.length-INIT)+' more \u2193')}else more.hidden=true}
+  if(fade){wall.style.opacity=0;setTimeout(draw,650)}else draw()}
  function startRot(){stopRot();if(expanded||allRows.length<=INIT)return;rot=setInterval(function(){off=(off+1)%allRows.length;paint(true)},9000)}
  function stopRot(){if(rot){clearInterval(rot);rot=0}}
  function render(rows){allRows=rows||[];off=0;paint();startRot()}
