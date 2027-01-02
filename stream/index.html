@@ -487,9 +487,10 @@ async function find(){const my=++req,k=$('cy').value;msg('Finding stations…');
   relist();if(!cur&&!lastStation&&list.length){const top=list.find(s=>s.url_resolved);if(top){lastStation=top;$('st').textContent=top.name.trim();$('sd').textContent='Ready — tap Radio to play';armAutostart()}}msg(defaultListMsg=list.length?(pos?(ipCity?`Stations near ${ipCity}, ${dn.of(k)}`:`Nearest stations in ${dn.of(k)}`):`Popular stations in ${dn.of(k)}`)+'. Tap one to listen.':`No playable stations found for ${dn.of(k)}. Try another country.`);return}catch(e){if(my!==req)return}}
  list=[['Sample City FM 91.9','Mumbai'],['Sample Old Hits 104.8','Delhi'],['Sample Tamil Radio 98.3','Chennai'],['Sample News Radio','Bengaluru']].map(([name,state])=>({name,state}));renderFeat([]);rows(1);
  msg('Live stations cannot be reached from here. These four are samples to show the layout. The built-in tunes above still play.')}
-function setMedia(x){if(!('mediaSession'in navigator))return;try{navigator.mediaSession.metadata=new MediaMetadata({title:x.name.trim(),artist:'Kalysta Express · live radio',album:x.state||x.country||'Live FM',artwork:[{src:'https://www.kalysta.in/artwork.png',sizes:'512x512',type:'image/png'}]});navigator.mediaSession.playbackState='playing';navigator.mediaSession.setActionHandler('play',function(){au.play().catch(function(){})});navigator.mediaSession.setActionHandler('pause',function(){au.pause()});navigator.mediaSession.setActionHandler('stop',function(){quiet();relist()})}catch(e){}}
+var userPaused=false;
+function setMedia(x){if(!('mediaSession'in navigator))return;try{navigator.mediaSession.metadata=new MediaMetadata({title:x.name.trim(),artist:'Kalysta Express · live radio',album:x.state||x.country||'Live FM',artwork:[{src:'https://www.kalysta.in/artwork.png',sizes:'512x512',type:'image/png'}]});navigator.mediaSession.playbackState='playing';navigator.mediaSession.setActionHandler('play',function(){userPaused=false;try{if(A&&A.state!=='running')A.resume()}catch(e){}au.play().catch(function(){});if('mediaSession'in navigator)navigator.mediaSession.playbackState='playing'});navigator.mediaSession.setActionHandler('pause',function(){userPaused=true;au.pause();if('mediaSession'in navigator)navigator.mediaSession.playbackState='paused'});navigator.mediaSession.setActionHandler('stop',function(){quiet();relist()})}catch(e){}}
 const quiet=()=>{cur=null;au.pause();au.removeAttribute('src');$('s-radio').setAttribute('aria-pressed',false);if('mediaSession'in navigator)navigator.mediaSession.playbackState='none';syncWake()};
-function play(x,auto){boot();if(cur===x){quiet();relist();msg('Live radio off.');return}allowSkip=!!auto;
+function play(x,auto){boot();userPaused=false;if(cur===x){quiet();relist();msg('Live radio off.');return}allowSkip=!!auto;
  cur=x;lastStation=x;on.radio=false;upd();$('s-radio').setAttribute('aria-pressed',true);$('st').textContent=x.name.trim();$('sd').textContent='Connecting…';relist();au.src=x.url_resolved;au.volume=$('vol').value/100;
  au.play().then(()=>{if(cur!==x)return;$('sd').textContent='Live now';setMedia(x);skipN=0;S.last={name:x.name,url_resolved:x.url_resolved,stationuuid:x.stationuuid};save();msg('Playing '+x.name.trim()+'. Tap it again to stop.');if(x.stationuuid)fetch(`${API[0]}/json/url/${x.stationuuid}`).catch(()=>{})}).catch(e=>{if(cur===x)lost()})}
 const lost=()=>{if(!cur)return;const dead=cur,n=dead.name.trim(),i=list.indexOf(dead);quiet();relist();
@@ -527,6 +528,14 @@ const flushPlay=()=>{if(!playStart)return;const secs=Math.round((Date.now()-play
 au.addEventListener('playing',()=>{if(!playStart)playStart=Date.now()});
 au.addEventListener('pause',flushPlay);
 document.addEventListener('visibilitychange',flushPlay);
+/* Resume after an interruption (incoming call, other app grabbing audio). Only ever resumes a
+   station the user already chose (cur set) and that wasn't deliberately paused; restores the
+   ambient engine too. iOS may still need one tap — this makes that tap restore everything. */
+function resumeAudio(){try{if(A&&A.state!=='running')A.resume()}catch(e){}try{if(cur&&au.paused&&!userPaused)au.play().catch(function(){})}catch(e){}}
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')resumeAudio()});
+au.addEventListener('stalled',resumeAudio);
+au.addEventListener('ended',resumeAudio);
+setInterval(function(){if(document.visibilityState==='visible')resumeAudio()},4000);
 addEventListener('pagehide',flushPlay);
 setInterval(flushPlay,20000);
 find();ipLocate();
